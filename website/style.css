@@ -20,7 +20,7 @@ nav a { color: #F1F3F7; text-decoration: none; border-bottom: 2px solid transpar
 nav a:hover, nav a[aria-current] { border-color: #36C5CE; }
 footer a { color: #c8cfdb; }
 
-.board { display: flex; flex-direction: column; align-items: center; justify-content: center; background: url(assets/wood.png) 0 0 / 64px; image-rendering: pixelated; border: 4px solid #4a3319; box-shadow: inset 0 0 0 2px #d9b071aa, 0 6px 0 #0005; color: #24180a; padding: 8px 18px; text-shadow: 0 1px #ffe7b8aa; }
+.board { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; background: url(assets/wood.png) 0 0 / 64px; image-rendering: pixelated; border: 4px solid #4a3319; box-shadow: inset 0 0 0 2px #d9b071aa, 0 6px 0 #0005; color: #24180a; padding: 8px 18px; text-shadow: 0 1px #ffe7b8aa; }
 .board b { font-size: clamp(18px, 3vw, 34px); font-weight: 700; }
 .board small { font-size: clamp(12px, 1.5vw, 17px); }
 
