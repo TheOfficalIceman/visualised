@@ -25,13 +25,6 @@ async function download(kind, noticeId) {
   location.assign(asset.browser_download_url);
 }
 
-function showSlide(id) {
-  for (const slide of document.querySelectorAll('.slide')) slide.hidden = slide.id !== id;
-  document.body.classList.toggle('ominous', id === 'launcher');
-  document.getElementById('notice').textContent = '';
-}
-for (const arrow of document.querySelectorAll('.arrow')) arrow.onclick = () => showSlide(arrow.dataset.to);
-
 const picker = document.getElementById('picker');
 document.getElementById('get-mod').onclick = () => download('mod', 'notice');
 document.getElementById('get-launcher').onclick = () => picker.showModal();
