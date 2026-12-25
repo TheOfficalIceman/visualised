@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #111318; color: #F1F3F7; font: 16px/1.6 system-ui, sans-serif; }
+header, main, footer { max-width: 860px; margin: 0 auto; padding: 16px; }
+header { border-bottom: 1px solid #303846; }
+.logo { font-weight: 600; color: #F1F3F7; text-decoration: none; }
+.logo b { color: #36C5CE; font-size: 22px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 14px; }
+a { color: #548BFF; }
+nav a { color: #929BAA; text-decoration: none; }
+nav a:hover, nav a[aria-current] { color: #36C5CE; }
+.button { display: inline-block; background: #202631; border: 1px solid #36C5CE; border-radius: 8px; padding: 8px 18px; color: #F1F3F7; text-decoration: none; }
+.card { background: #191D25; border: 1px solid #303846; border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-wrap: anywhere; }
+footer { border-top: 1px solid #303846; color: #929BAA; font-size: 13px; }

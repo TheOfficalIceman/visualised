@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; height: 100vh; background: #111318; color: #F1F3F7; font: 14px system-ui, sans-serif; }
+nav { width: 200px; flex: none; background: #191D25; border-right: 1px solid #303846; padding: 16px 10px; }
+h1 { font-size: 15px; margin: 0 6px 18px; }
+h1 b { color: #36C5CE; font-size: 20px; }
+h2 { margin-top: 0; }
+main { flex: 1; overflow: auto; padding: 24px; display: flex; flex-direction: column; }
+#view { flex: 1; }
+button, input, select { font: inherit; color: inherit; background: #202631; border: 1px solid #303846; border-radius: 8px; padding: 8px 12px; }
+button { cursor: pointer; transition: border-color .15s, background .15s; }
+button:hover { border-color: #36C5CE; }
+button:disabled { color: #555D69; cursor: default; }
+nav button { display: block; width: 100%; text-align: left; background: none; border-color: transparent; margin-bottom: 2px; }
+nav button.active { background: #202631; color: #36C5CE; }
+.card { background: #202631; border: 1px solid #303846; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.row input { flex: 1; min-width: 180px; }
+small, footer, #status { color: #929BAA; }
+#status { min-height: 1.2em; color: #548BFF; }
+footer { font-size: 12px; }

@@ -1,0 +1,30 @@
+{
+  "name": "visualised-pvp-launcher",
+  "productName": "Visualised PvP",
+  "version": "0.1.0",
+  "description": "Mod, world and settings manager for Visualised PvP. By TopPlugins - CryVux",
+  "author": "CryVux",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.topplugins.visualisedpvp",
+    "files": ["main.js", "preload.js", "lib/**", "renderer/**"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "artifactName": "VisualisedPvP-Setup-${version}.exe", "deleteAppDataOnUninstall": false },
+    "portable": { "artifactName": "VisualisedPvP-Portable-${version}.exe" },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": "universal" }, { "target": "zip", "arch": "universal" }],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "VisualisedPvP-${version}-mac.${ext}"
+    }
+  }
+}

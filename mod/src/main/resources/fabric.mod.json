@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "visualised_pvp",
+  "version": "0.1.0",
+  "name": "Visualised PvP",
+  "description": "Client-side PvP visuals and HUD. By TopPlugins - CryVux",
+  "authors": ["CryVux"],
+  "contact": { "homepage": "https://discord.gg/F9qKKu3wYk" },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": { "client": ["com.topplugins.visualisedpvp.VisualisedPvp"] },
+  "mixins": ["visualised_pvp.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

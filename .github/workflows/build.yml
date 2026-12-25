@@ -1,0 +1,48 @@
+name: build
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  mod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.2.1' }
+      - run: gradle build --no-daemon
+        working-directory: mod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod
+          path: |
+            mod/build/libs/*.jar
+            !mod/build/libs/*-sources.jar
+          if-no-files-found: error
+  launcher:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { working-directory: launcher }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install
+      - run: npm test
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-${{ matrix.os }}
+          path: |
+            launcher/dist/*.exe
+            launcher/dist/*.dmg
+            launcher/dist/*.zip
+          if-no-files-found: error
