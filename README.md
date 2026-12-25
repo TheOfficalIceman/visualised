@@ -5,7 +5,7 @@ By TopPlugins - CryVux · https://discord.gg/F9qKKu3wYk
 |---|---|
 | `mod/` | Fabric mod for Minecraft 1.21.11 |
 | `launcher/` | Electron desktop app (Windows, macOS) |
-| `website/` | Static site; edit `build.py`, then run it |
+| `website/` | Static site; edit `build.py`, then run it (`art.py` renders the artwork) |
 
 Version 0.1.0 is early: see `website/features.html` for what works and what is missing.
 
