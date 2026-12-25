@@ -1,7 +1,7 @@
 # Visualised PvP (mod, milestone 0.1.0)
 By TopPlugins - CryVux · https://discord.gg/F9qKKu3wYk
 
-**Status: not yet compiled or run in Minecraft.**
+**Status: compiles in GitHub Actions; not yet tested in Minecraft.**
 
 ## Included
 - Right Shift menu (rebindable in Controls)
