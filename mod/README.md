@@ -1,16 +1,9 @@
-# Visualised PvP (mod, milestone 0.1.0)
+# Visualised PvP (mod, milestone 0.2.0)
 By TopPlugins - CryVux · https://discord.gg/F9qKKu3wYk
 
-**Status: compiles in GitHub Actions; not yet tested in Minecraft.**
+**Status: compiles, starts and shows its menus in GitHub's test. HUD and in-world features are not yet checked in a world.**
 
-## Included
-- Right Shift menu (rebindable in Controls)
-- HUD: FPS, CPS, ping, coordinates, direction, clock, totems held; drag to move
-- Hide fire overlay
-- Settings in `config/visualised_pvp/`, with recovery from a damaged file
-- Credit line on the title screen
-
-Everything else in the specification is not built yet, including the launcher and website.
+Right Shift opens the menu, C zooms. Settings and profiles are saved in `config/visualised_pvp/`.
 
 ## Build on your PC
 Needs JDK 21 and Gradle 9.2: run `gradle build`. The JAR is in `build/libs/` (ignore the `-sources` one).

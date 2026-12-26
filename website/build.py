@@ -41,8 +41,8 @@ PAGES["download"] = f"""<section class="stage"><h1>Trial Chamber</h1><p>Choose y
 <p>Launcher: Windows 10 or 11 (64-bit), or macOS. Mod: Minecraft Java 1.21.11, Fabric Loader 0.18.1 or newer, Fabric API.</p></section>
 <script src="download.js"></script>"""
 
-PAGES["features"] = """<h1>Features in 0.1.0</h1>
-<h2>Mod</h2><ul><li>Right Shift menu</li><li>HUD: FPS, CPS, ping, coordinates, direction, clock, totems held</li><li>Drag-to-move HUD</li><li>Hide fire overlay</li></ul>
+PAGES["features"] = """<h1>Features in 0.2.0</h1>
+<h2>Mod</h2><ul><li>Right Shift menu with search, categories, settings and profiles</li><li>HUD editor: drag and resize</li><li>Keystrokes, armor, potions, cooldowns, counters and warnings</li><li>Custom crosshair, low fire, item size, low shield, zoom, toggle sprint</li></ul>
 <h2>Launcher</h2><ul><li>Modrinth search and install: mods, resource packs, shaders</li><li>Mod manager: import, enable, disable</li><li>Settings presets with preview, backup and undo</li><li>World backups</li></ul>
 <h2>Not available yet</h2><p>CurseForge, Microsoft sign-in and launching the game from the launcher.</p>"""
 
@@ -54,10 +54,10 @@ ImmediatelyFast and Entity Culling from Modrinth when a 1.21.11 Fabric version e
 
 PAGES["screenshots"] = "<h1>Screenshots</h1><p>Screenshots will be added from a released build.</p>"
 
-PAGES["changelog"] = """<article class="book"><h1>Changelog</h1><h2>Latest update</h2><p class="version">v0.1.0</p>
+PAGES["changelog"] = """<article class="book"><h1>Changelog</h1><h2>Latest update</h2><p class="version">v0.2.0</p>
+<ul><li>New mod menu, HUD editor and profiles</li><li>Many new modules and settings</li><li>Redesigned launcher</li><li>Live 3D website</li></ul><hr><h2>Previous updates</h2><p class="version">v0.1.0</p>
 <ul><li>Mod: Right Shift menu, movable HUD, hide fire overlay</li><li>Launcher: Modrinth installs, mod manager, settings presets, world backups</li>
-<li>Website: first version</li></ul><hr><h2>Previous updates</h2><p>None yet. This is the first version.</p>
-<a class="button enter" href="index.html">Back</a></article>"""
+<li>Website: first version</li></ul><hr><a class="button enter" href="index.html">Back</a></article>"""
 
 PAGES["faq"] = """<h1>FAQ</h1>
 <h2>Do I need the launcher?</h2><p>No. Put the mod and Fabric API in your mods folder.</p>

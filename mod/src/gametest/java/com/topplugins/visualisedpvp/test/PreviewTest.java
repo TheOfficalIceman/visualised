@@ -4,6 +4,7 @@ import com.topplugins.visualisedpvp.MenuScreen;
 import com.topplugins.visualisedpvp.Modules;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.gui.screens.TitleScreen;
 
 /**
  * Starts the game and screenshots the menus. It does not enter a world, which times out on
@@ -23,5 +24,6 @@ public class PreviewTest implements FabricClientGameTest {
         context.setScreen(() -> new MenuScreen().show(Modules.ITEMS));
         context.waitTicks(10);
         context.takeScreenshot("4-item-size");
+        context.setScreen(TitleScreen::new);
     }
 }

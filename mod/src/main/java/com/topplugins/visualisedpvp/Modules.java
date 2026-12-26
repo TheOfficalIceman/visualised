@@ -19,12 +19,12 @@ public final class Modules {
     }
 
     public static final Module FPS = text("fps", "FPS", "Frames per second", 4).on();
-    public static final Module CPS = text("cps", "CPS", "Left and right clicks per second", 20).on();
+    public static final Module CPS = text("cps", "CPS", "Clicks per second", 20).on();
     public static final Module PING = text("ping", "Ping", "Delay to the server", 36).on();
     public static final Module COORDS = text("coords", "Coordinates", "Your block position", 52).on();
     public static final Module DIRECTION = text("direction", "Direction", "Which way you face", 68);
     public static final Module CLOCK = text("clock", "Clock", "Your local time", 84);
-    public static final Module SESSION = text("session", "Session Time", "Time since the game started", 100);
+    public static final Module SESSION = text("session", "Session Time", "Time played", 100);
     public static final Module SPEED = text("speed", "Speed", "Blocks per second", 116);
     public static final Module TOTEMS = text("totems", "Totem Counter", "Totems in your inventory", 132).on();
     public static final Module ARROWS = text("arrows", "Arrow Counter", "Arrows in your inventory", 148);

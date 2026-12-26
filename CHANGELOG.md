@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (not yet released)
+- Mod: new menu with settings, HUD editor, profiles and many more modules
+- Launcher redesign
+- Live 3D website
+
 ## 0.1.0 (not yet released)
 - Mod: Right Shift menu, movable HUD, hide fire overlay
 - Launcher: Modrinth installs, mod manager, settings presets, world backups
