@@ -14,7 +14,7 @@ body.flying { opacity: 0; transition: opacity .35s ease-in .95s; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--tuff) center / cover no-repeat; }
 .world::before { background-image: url(assets/world.jpg); }
 .chamber::before { background-image: linear-gradient(#1c211f66, #1c211f88), url(assets/chamber.jpg); }
-.plain::before { background: linear-gradient(#1c211fcc, #1c211fee), url(assets/deepslate.png) 0 0 / 64px; image-rendering: pixelated; }
+.plain::before { background: linear-gradient(#1c211fcc, #1c211fee), var(--stone, url(assets/deepslate.png)) 0 0 / 64px; image-rendering: pixelated; }
 h1, h2, h3, .logo, .board, .mc, .switch, .chips button, .hotbar span, .hud, .scroll { font-family: Chamber, ui-monospace, monospace; font-weight: 400; line-height: 1.25; }
 h1 { font-size: clamp(30px, 6vw, 52px); margin: 8px 0 16px; }
 h2 { font-size: clamp(24px, 4vw, 38px); margin: 0 0 12px; text-shadow: 3px 3px 0 #000a; }
@@ -51,16 +51,16 @@ footer a { color: var(--ash); }
 .title p { font: 400 clamp(16px, 2.2vw, 24px) Chamber, monospace; margin: 0; }
 .signs { display: flex; justify-content: center; gap: clamp(16px, calc(30vw - 80px), 460px); }
 .scroll { align-self: center; margin-top: 12px; color: #fff; text-decoration: none; font-size: 18px; text-shadow: 2px 2px 0 #000; }
-.board { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: url(assets/wood.png) 0 0 / 64px; image-rendering: pixelated; border: 4px solid #4a3319; box-shadow: inset 0 0 0 2px #d9b071aa, 0 6px 0 #0005; color: #24180a; padding: 8px 10px; text-shadow: 0 1px #ffe7b8aa; }
+.board { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: var(--wood, url(assets/wood.png)) 0 0 / 64px; image-rendering: pixelated; border: 4px solid #4a3319; box-shadow: inset 0 0 0 2px #d9b071aa, 0 6px 0 #0005; color: #24180a; padding: 8px 10px; text-shadow: 0 1px #ffe7b8aa; }
 .board b { font-weight: 400; font-size: clamp(16px, 2.6vw, 30px); }
 .board small { font-size: clamp(9px, 1.2vw, 14px); }
 .sign { display: flex; flex-direction: column; align-items: center; text-decoration: none; transition: transform .15s; filter: drop-shadow(8px 10px 4px #0006); }
 .sign .board { width: clamp(150px, 20vw, 260px); height: clamp(90px, 11vw, 140px); }
-.sign::after { content: ""; width: clamp(16px, 2vw, 26px); height: clamp(50px, 8vw, 110px); background: #6b4d2b url(assets/wood.png) 0 0 / 64px; image-rendering: pixelated; filter: brightness(.7); }
+.sign::after { content: ""; width: clamp(16px, 2vw, 26px); height: clamp(50px, 8vw, 110px); background: #6b4d2b var(--wood, url(assets/wood.png)) 0 0 / 64px; image-rendering: pixelated; filter: brightness(.7); }
 .sign:hover, .sign:focus-visible { transform: translateY(-8px) scale(1.05); }
 .sign:hover .board, .vault:hover .board { border-color: var(--lamp); }
 
-.land { background: url(assets/deepslate.png) 0 0 / 64px; image-rendering: pixelated; position: relative; }
+.land { background: var(--stone, url(assets/deepslate.png)) 0 0 / 64px; image-rendering: pixelated; position: relative; }
 .band { padding: 56px 16px; border-bottom: 6px solid var(--copper-dark); box-shadow: inset 0 0 120px #0009; }
 .land .band:first-child { border-top: 6px solid var(--copper); }
 .wrap { max-width: 960px; margin: 0 auto; }
@@ -146,3 +146,12 @@ dialog::backdrop { background: #101312cc; }
 .book .button { display: block; width: 160px; margin: 20px auto 0; }
 .card { padding: 14px 22px; margin: 16px 0; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } body { animation: none; transition: none; } .sign, .vault img { transition: none; } }
+
+img[data-cube], img[data-item] { image-rendering: pixelated; }
+.hud img { width: 1.6em; height: 1.6em; vertical-align: middle; margin-right: 4px; image-rendering: pixelated; }
+.feature img[data-cube] { transition: transform .2s; }
+.feature:hover img { transform: translateY(-6px) rotate(-4deg); }
+.board { background-size: 96px; }
+.land, .plain::before { background-size: 80px; }
+footer p { margin: 4px auto 0; max-width: 80ch; font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .feature img { transition: none; } }

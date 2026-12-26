@@ -9,7 +9,8 @@
   const [scenes, buffer, atlas] = await Promise.all([
     fetch('assets/scenes.json').then((r) => r.json()),
     fetch(`assets/${name}.bin`).then((r) => r.arrayBuffer()),
-    new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'assets/atlas.png'; }),
+    // Real textures when they can be fetched, our own atlas when not.
+    fetch('assets/scenes.json').then((r) => r.json()).then((j) => window.mcAtlas(j.names)),
   ]);
   const s = scenes[name];
   const [X, Y, Z] = s.size;

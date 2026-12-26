@@ -65,3 +65,9 @@ test('Modrinth install checks the hash', async (t) => {
   sha512 = 'bad';
   await assert.rejects(modrinth.install(await tmp(), 'p', 'mod'), /Checksum/);
 });
+
+test('game textures are empty when the game is not installed', async () => {
+  const textures = require('../lib/textures');
+  const dir = await require('node:fs/promises').mkdtemp(require('node:path').join(require('node:os').tmpdir(), 'vp-'));
+  require('node:assert').deepStrictEqual(await textures.load(dir), {});
+});

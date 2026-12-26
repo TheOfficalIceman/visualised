@@ -7,6 +7,7 @@ const mods = require('./lib/mods');
 const modrinth = require('./lib/modrinth');
 const options = require('./lib/options');
 const worlds = require('./lib/worlds');
+const textures = require('./lib/textures');
 
 const DISCORD = 'https://discord.gg/F9qKKu3wYk';
 let gameDir;
@@ -54,6 +55,7 @@ const handlers = {
   undo: () => options.undo(gameDir),
   listWorlds: () => worlds.list(gameDir),
   backupWorld: (name) => worlds.backup(gameDir, name),
+  textures: () => textures.load(gameDir),
   discord: () => shell.openExternal(DISCORD),
 };
 

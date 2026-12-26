@@ -19,7 +19,7 @@ HOTBAR = {"index": "grass", "features": "bulb", "download": "copper", "changelog
 
 def hotbar(current):
     slots = "".join(f'<a href="{s}.html" data-key="{i}"{" aria-current=page" if s == current else ""}>'
-                    f'<img src="assets/ic_{HOTBAR[s]}.png" alt=""><span>{t}</span></a>' for i, (s, t) in enumerate(NAV, 1))
+                    f'<img src="assets/ic_{HOTBAR[s]}.png" {f"data-item={ITEMS[s]}" if ITEMS[s] else f"data-cube={CUBES[HOTBAR[s]]}"} alt=""><span>{t}</span></a>' for i, (s, t) in enumerate(NAV, 1))
     return f'<nav class="hotbar" aria-label="Pages">{slots}</nav>'
 
 
@@ -31,8 +31,19 @@ PAGES = {}
 WORLD = '<script src="world3d.js"></script>'
 
 # The module list is read from the mod's source, so the site cannot advertise a module that does not exist.
+# Which real block or item replaces each of our own icons.
+CUBES = {"grass": "grass_block_top,grass_block_side", "bulb": "copper_bulb_lit", "soul": "amethyst_block",
+         "copper": "cut_copper", "patina": "oxidized_cut_copper", "log": "oak_log_top,oak_log", "red": "redstone_block"}
+ITEMS = {"index": None, "features": "spyglass", "download": "trial_key", "changelog": "writable_book",
+         "about": "compass_00", "discord": "ominous_trial_key"}
+
+
+def block_icon(name, lazy=True):
+    return f'<img src="assets/ic_{name}.png" data-cube="{CUBES[name]}" alt="">'
+
+
 SOURCE = (HERE.parent / "mod/src/main/java/com/topplugins/visualisedpvp/Modules.java").read_text()
-MODULES = [(n, c, d) for n, c, d in re.findall(r'\b(?:add|info)\("[a-z]+", "([^"]+)", "([^"]+)", "([^"]+)"', SOURCE)]
+MODULES = [(n, c, d) for n, c, d in re.findall(r'\b(?:add|info)\("[a-z]+", "([^"]+)", "([^"]+)", "([^"]+)"', SOURCE) if n != "Menu Style"]
 MODULES += [(n, "HUD", d) for n, d in re.findall(r'\btext\("[a-z]+", "([^"]+)", "([^"]+)"', SOURCE)]
 CATEGORIES = ["All", "HUD", "PvP", "World", "Visuals", "Items", "Utility"]
 BLOCKS = {"HUD": "bulb", "PvP": "red", "World": "grass", "Visuals": "soul", "Items": "copper", "Utility": "patina"}
@@ -41,14 +52,14 @@ BLOCKS = {"HUD": "bulb", "PvP": "red", "World": "grass", "Visuals": "soul", "Ite
 def module_browser():
     chips = "".join(f'<button type="button" data-cat="{c}" aria-pressed="{str(c == "All").lower()}">{c}</button>'
                     for c in CATEGORIES)
-    cards = "".join(f'<li data-cat="{c}"><img src="assets/ic_{BLOCKS[c]}.png" alt="" loading="lazy">'
+    cards = "".join(f'<li data-cat="{c}">{block_icon(BLOCKS[c])}'
                     f'<div><b>{html.escape(n)}</b><small>{html.escape(d)}</small></div></li>' for n, c, d in sorted(MODULES))
     return f'''<div class="browser"><div class="chips">{chips}<input type="search" aria-label="Search modules" placeholder="Search {len(MODULES)} modules"></div>
 <ul class="modules">{cards}</ul><p class="none" hidden>No module matches.</p></div><script src="modules.js"></script>'''
 
 
 def feature(icon, title, text):
-    return f'<article class="feature"><img src="assets/ic_{icon}.png" alt="" loading="lazy"><h3>{title}</h3><p>{text}</p></article>'
+    return f'<article class="feature">{block_icon(icon)}<h3>{title}</h3><p>{text}</p></article>'
 
 
 def shot(file, caption):
@@ -58,7 +69,7 @@ def shot(file, caption):
 def hud_demo():
     items = [("fps", "FPS", "<b></b> FPS", 2, 4, True), ("coords", "Coordinates", "XYZ 128 64 -302", 2, 16, True),
              ("keys", "Keystrokes", '<i data-code="KeyW">W</i><i data-code="KeyA">A</i><i data-code="KeyS">S</i><i data-code="KeyD">D</i><i data-code="Space">Space</i>', 2, 55, True),
-             ("compass", "Compass", "W · NW · N · NE · E", 36, 3, False), ("totems", "Totem counter", "Totems 4", 80, 70, False),
+             ("compass", "Compass", "W · NW · N · NE · E", 36, 3, False), ("totems", "Totem counter", '<img src="assets/ic_bulb.png" data-item="totem_of_undying" alt="">Totems 4', 76, 70, True),
              ("cross", "Crosshair", "+", 49, 45, False)]
     bulbs = "".join(f'<button type="button" class="switch" data-for="{k}" aria-pressed="{str(on).lower()}"><i></i>{name}</button>'
                     for k, name, _, _, _, on in items)
@@ -95,8 +106,8 @@ PAGES["index"] = f"""<section class="hero"><div class="title"><h1>Visualised PvP
 
 PAGES["download"] = f"""<section class="stage"><h1>Trial Chamber</h1><p>Choose your vault.</p>
 <div class="vaults">
-<button type="button" class="vault" id="get-mod"><img src="assets/vault.png" alt=""><span class="board"><b>Trial Vault</b><small>Get the mod</small></span></button>
-<button type="button" class="vault ominous" id="get-launcher"><img src="assets/ominous.png" alt=""><span class="board"><b>Ominous Vault</b><small>Get the launcher</small></span></button></div>
+<button type="button" class="vault" id="get-mod"><img src="assets/vault.png" data-cube="vault_top,vault_front_off,vault_side_off" alt=""><span class="board"><b>Trial Vault</b><small>Get the mod</small></span></button>
+<button type="button" class="vault ominous" id="get-launcher"><img src="assets/ominous.png" data-cube="vault_top_ominous,vault_front_off_ominous,vault_side_off_ominous" alt=""><span class="board"><b>Ominous Vault</b><small>Get the launcher</small></span></button></div>
 <p class="notice" id="notice" role="status"></p>
 <a class="back enter" href="index.html"><span class="board"><b>&#8249; Back</b></span></a></section>
 <dialog id="picker"><button type="button" class="close" aria-label="Close">&#215;</button>{LOGO}<h2>Visualised PvP</h2>
@@ -110,9 +121,9 @@ PAGES["download"] = f"""<section class="stage"><h1>Trial Chamber</h1><p>Choose y
 <p>Launcher: Windows 10 or 11 (64-bit), or macOS. Mod: Minecraft Java 1.21.11, Fabric Loader 0.18.1 or newer, Fabric API.</p></section>
 <script src="download.js"></script>"""
 
-PAGES["features"] = f"""<h1>Features in 0.3.0</h1>
+PAGES["features"] = f"""<h1>Features in 0.4.0</h1>
 <h2>Mod: {len(MODULES)} modules</h2>{module_browser()}
-<h2>Launcher</h2><ul><li>Modrinth search and install: mods, resource packs, shaders</li><li>Mod manager: import, enable, disable</li><li>Settings presets with preview, backup and undo</li><li>World backups</li></ul>
+<h2>Launcher</h2><ul><li>Modrinth search and install: mods, resource packs, shaders</li><li>Mod manager: import, enable, disable</li><li>Settings presets with preview, backup and undo</li><li>Themes, backgrounds and hotbar position</li><li>World backups</li></ul>
 <h2>Not available yet</h2><p>CurseForge, Microsoft sign-in and launching the game from the launcher.</p>"""
 
 PAGES["fps"] = """<h1>FPS Optimization</h1>
@@ -123,8 +134,9 @@ ImmediatelyFast and Entity Culling from Modrinth when a 1.21.11 Fabric version e
 
 PAGES["screenshots"] = f'<h1>Screenshots</h1><div class="gallery">{"".join(shot(*x) for x in SHOTS)}</div>'
 
-PAGES["changelog"] = """<article class="book"><h1>Changelog</h1><h2>Latest update</h2><p class="version">v0.3.0</p>
-<ul><li>New trial chamber look for the website, launcher and mod menu</li><li>45 new modules: PvP counters, world info, compass, inventory view</li><li>Hit particles, hit sound and totem pop sound</li><li>Options to hide overlays, boss bars and scoreboard</li><li>Full landing page with module search</li></ul><hr><h2>Previous updates</h2><p class="version">v0.2.0</p>
+PAGES["changelog"] = """<article class="book"><h1>Changelog</h1><h2>Latest update</h2><p class="version">v0.4.0</p>
+<ul><li>Menu themes, layout options, HUD text styles and crosshair shapes</li><li>Launcher themes, backgrounds and layout options</li><li>Real Minecraft textures on the website</li></ul><hr><h2>Previous updates</h2><p class="version">v0.3.0</p>
+<ul><li>New trial chamber look for the website, launcher and mod menu</li><li>45 new modules: PvP counters, world info, compass, inventory view</li><li>Hit particles, hit sound and totem pop sound</li><li>Options to hide overlays, boss bars and scoreboard</li><li>Full landing page with module search</li></ul><p class="version">v0.2.0</p>
 <ul><li>New mod menu, HUD editor and profiles</li><li>Redesigned launcher</li><li>Live 3D website</li></ul><p class="version">v0.1.0</p>
 <ul><li>Mod: Right Shift menu, movable HUD, hide fire overlay</li><li>Launcher: Modrinth installs, mod manager, settings presets, world backups</li>
 <li>Website: first version</li></ul><hr><a class="button enter" href="index.html">Back</a></article>"""
@@ -165,5 +177,5 @@ for slug, body in PAGES.items():
 <link rel="stylesheet" href="style.css"></head>
 <body class="{SCENES.get(slug, "plain")}">{"" if slug == "index" else f'<header><a class="logo" href="index.html">{LOGO} Visualised PvP</a></header>'}
 <main>{body}</main>
-<footer>By TopPlugins - CryVux · {more}</footer>{hotbar(slug)}<script src="enter.js"></script>{WORLD if slug in SCENES else ""}</body></html>
+<footer>By TopPlugins - CryVux · {more}<p>NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Block and item textures belong to Mojang and are loaded from the minecraft-assets mirror.</p></footer>{hotbar(slug)}<script src="enter.js"></script><script src="textures.js"></script>{WORLD if slug in SCENES else ""}</body></html>
 """)

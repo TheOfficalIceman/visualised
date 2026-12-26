@@ -24,4 +24,5 @@ for row, (tex, g) in enumerate(art.TEXTURES):
     glow.append(g > 0)
 atlas.save(art.OUT / "atlas.png")
 scenes["glow"] = glow
+scenes["names"] = list(art.IDS)
 (art.OUT / "scenes.json").write_text(json.dumps(scenes, default=float))

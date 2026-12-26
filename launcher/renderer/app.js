@@ -59,7 +59,7 @@ const pages = {
       show('Home');
     });
     vault.className = 'vault';
-    vault.append(el('img', { src: 'vault.png', alt: '' }), el('span', { textContent: 'Install performance pack' }));
+    vault.append(el('img', { src: picture('vault', 'vault.png'), alt: '' }), el('span', { textContent: 'Install performance pack' }));
     out.append(
       div('home', div('', el('h2', { textContent: 'Ready your loadout' }),
         el('p', { textContent: 'Open the vault to add the 1.21.11 performance mods. Start the game from the official Minecraft Launcher.' })), vault),
@@ -134,6 +134,63 @@ const pages = {
         button('Back up', async () => { say('Copying...'); say(`Saved to ${await window.api.backupWorld(w.name)}`); })))));
     if (!list.length) out.append(sub('No worlds in this game folder yet.'));
   },
+  async Style(out) {
+    const choice = (label, key, options) => {
+      const buttons = options.map((option) => {
+        const b = button(option, () => { setLook(key, option); show('Style'); });
+        b.setAttribute('aria-pressed', look[key] === option);
+        return b;
+      });
+      return div('setting', el('b', { textContent: label }), div('choices', ...buttons));
+    };
+    const slider = (label, key, min, max, unit) => {
+      const value = el('span', { textContent: `${look[key]}${unit}` });
+      const input = el('input', { type: 'range', min, max, value: look[key] });
+      input.setAttribute('aria-label', label);
+      input.oninput = () => { setLook(key, Number(input.value)); value.textContent = `${input.value}${unit}`; };
+      return div('setting', el('b', { textContent: label }), div('choices', input, value));
+    };
+    const toggle = (label, key, after) => {
+      const b = button('', async () => { setLook(key, !look[key]); if (after) await after(); show('Style'); });
+      b.className = look[key] ? 'switch on' : 'switch';
+      b.setAttribute('aria-label', label);
+      b.setAttribute('aria-pressed', look[key]);
+      return div('setting', el('b', { textContent: label }), div('choices', b));
+    };
+    const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    file.onchange = async () => {
+      try {
+        const url = URL.createObjectURL(file.files[0]);
+        // Shrink it so it fits in local storage. createImageBitmap needs no extra permission.
+        const bitmap = await createImageBitmap(file.files[0]);
+        URL.revokeObjectURL(url);
+        const scale = Math.min(1, 1600 / bitmap.width);
+        const canvas = el('canvas', { width: Math.round(bitmap.width * scale), height: Math.round(bitmap.height * scale) });
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        setLook('picture', canvas.toDataURL('image/jpeg', 0.82));
+        setLook('background', 'My picture');
+        show('Style');
+      } catch {
+        say('That file is not a picture the launcher can read.');
+      }
+    };
+    out.append(
+      choice('Theme', 'theme', Object.keys(THEMES)),
+      choice('Background', 'background', ['Chamber', 'World', 'Plain', 'My picture']),
+      row(button('Choose my picture', () => file.click()), file),
+      slider('Background dimming', 'dim', 40, 100, '%'),
+      slider('Interface size', 'size', 80, 130, '%'),
+      choice('Hotbar position', 'hotbar', ['Bottom', 'Left', 'Top']),
+      choice('Panels', 'panels', ['Solid', 'Glass']),
+      toggle('Animations', 'motion'),
+      toggle('Block pictures from my installed game', 'gameTextures', refreshPictures),
+      row(button('Reset to default', async () => {
+        Object.keys(DEFAULTS).forEach((key) => setLook(key, DEFAULTS[key]));
+        await refreshPictures();
+        show('Style');
+      })),
+    );
+  },
   async Discord(out) {
     out.append(div('invite', el('h2', { textContent: 'Join our Discord' }), el('p', { textContent: 'Help, updates and feedback for Visualised PvP.' }),
       primary('Join Our Discord', () => window.api.discord())));
@@ -141,7 +198,9 @@ const pages = {
 };
 
 // Hotbar slot pictures.
-const ICONS = { Home: 'grass', Browse: 'bulb', Mods: 'copper', Performance: 'red', Worlds: 'log', Discord: 'soul' };
+const ICONS = { Home: 'grass', Browse: 'bulb', Mods: 'copper', Performance: 'red', Worlds: 'log', Style: 'bulb', Discord: 'soul' };
+let made = {};
+const picture = (key, fallback) => made[key] || fallback;
 
 async function show(name) {
   [...document.getElementById('tabs').children].forEach((b) => b.classList.toggle('active', b.dataset.page === name));
@@ -152,15 +211,24 @@ async function show(name) {
 }
 document.getElementById('tabs').append(...Object.keys(pages).map((n) => {
   const b = el('button', { type: 'button', title: `Press ${Object.keys(pages).indexOf(n) + 1}` },
-    el('img', { src: `ic_${ICONS[n]}.png`, alt: '' }), el('span', { textContent: n }));
+    el('img', { src: `ic_${ICONS[n]}.png`, alt: '', className: 'icon' }), el('span', { textContent: n }));
   b.dataset.page = n;
   b.onclick = () => show(n);
   return b;
 }));
+
+async function refreshPictures() {
+  made = await gameIcons();
+  for (const b of document.getElementById('tabs').children) {
+    const key = ICONS[b.dataset.page];
+    b.querySelector('img').src = picture(b.dataset.page === 'Style' ? 'style' : key, `ic_${key}.png`);
+  }
+}
 // Number keys pick a slot, as in the game.
 addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   const slot = document.getElementById('tabs').children[Number(e.key) - 1];
   if (slot) slot.click();
 });
 show('Home');
+refreshPictures().then(() => { if (made.vault && document.querySelector('.vault img')) document.querySelector('.vault img').src = made.vault; });
