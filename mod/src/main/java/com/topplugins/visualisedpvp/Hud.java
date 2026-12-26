@@ -3,63 +3,205 @@ package com.topplugins.visualisedpvp;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+/** Draws the HUD modules. Each one reports its unscaled size so the editor can drag it. */
 final class Hud {
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
-    private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
-    private static boolean wasDown;
+    private static final long START = System.currentTimeMillis();
+    private static final ArrayDeque<Long> LEFT = new ArrayDeque<>();
+    private static final ArrayDeque<Long> RIGHT = new ArrayDeque<>();
+    private static boolean wasLeft;
+    private static boolean wasRight;
 
     private Hud() {}
 
-    static void render(GuiGraphics graphics, Minecraft client) {
+    static void render(GuiGraphics g, Minecraft client) {
         if (client.player == null || client.options.hideGui) return;
         trackClicks(client);
-        for (Map.Entry<String, Config.Element> entry : VisualisedPvp.config.hud.entrySet()) {
-            Config.Element e = entry.getValue();
-            if (!e.enabled) continue;
-            graphics.drawString(client.font, text(entry.getKey(), client), e.x, e.y, 0xFFF1F3F7, true);
+        for (Module m : Modules.ALL) {
+            if (m.hud && m.enabled()) draw(g, client, m, false);
         }
+    }
+
+    /** Returns {width, height} after scaling. Preview mode shows sample content when empty. */
+    static int[] draw(GuiGraphics g, Minecraft client, Module m, boolean preview) {
+        Config.State state = VisualisedPvp.config.state(m);
+        float scale = (float) m.get("scale");
+        g.pose().pushMatrix();
+        g.pose().translate(state.x, state.y);
+        g.pose().scale(scale, scale);
+        int[] size = content(g, client, m, preview);
+        g.pose().popMatrix();
+        return new int[] {(int) (size[0] * scale), (int) (size[1] * scale)};
+    }
+
+    private static void box(GuiGraphics g, Module m, int x, int y, int w, int h) {
+        if (!m.flag("background")) return;
+        int alpha = (int) (m.get("opacity") * 255);
+        Draw.round(g, x, y, w, h, alpha << 24 | 0x111318);
+    }
+
+    private static int[] lines(GuiGraphics g, Minecraft client, Module m, List<String> lines, int colour) {
+        if (lines.isEmpty()) return new int[] {0, 0};
+        int w = 0;
+        for (String line : lines) w = Math.max(w, client.font.width(line));
+        w += 8;
+        int h = lines.size() * 10 + 4;
+        box(g, m, 0, 0, w, h);
+        for (int i = 0; i < lines.size(); i++) g.drawString(client.font, lines.get(i), 4, 3 + i * 10, colour, true);
+        return new int[] {w, h};
+    }
+
+    private static int[] content(GuiGraphics g, Minecraft client, Module m, boolean preview) {
+        LocalPlayer p = client.player;
+        if (p == null) return new int[] {0, 0};
+        int colour = m.argb("color");
+        if (m == Modules.KEYS) return keys(g, client, m, colour);
+        if (m == Modules.ARMOR) return armor(g, client, m, colour, preview);
+        List<String> out = new ArrayList<>();
+        if (m == Modules.FPS) out.add(client.getFps() + " FPS");
+        else if (m == Modules.CPS) out.add(LEFT.size() + " | " + RIGHT.size() + " CPS");
+        else if (m == Modules.PING) {
+            PlayerInfo info = client.getConnection() == null ? null : client.getConnection().getPlayerInfo(p.getUUID());
+            out.add((info == null ? "-" : String.valueOf(info.getLatency())) + " ms");
+        } else if (m == Modules.COORDS) out.add("XYZ " + p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ());
+        else if (m == Modules.DIRECTION) out.add("Facing " + p.getDirection().getName());
+        else if (m == Modules.CLOCK) out.add(LocalTime.now().format(CLOCK));
+        else if (m == Modules.SESSION) {
+            long s = (System.currentTimeMillis() - START) / 1000;
+            out.add(String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60));
+        } else if (m == Modules.SPEED) {
+            double dx = p.getX() - p.xo;
+            double dz = p.getZ() - p.zo;
+            out.add(String.format(Locale.ROOT, "%.2f b/s", Math.sqrt(dx * dx + dz * dz) * 20));
+        } else if (m == Modules.TOTEMS) out.add("Totems " + count(p, Items.TOTEM_OF_UNDYING));
+        else if (m == Modules.ARROWS) out.add("Arrows " + count(p, Items.ARROW, Items.SPECTRAL_ARROW, Items.TIPPED_ARROW));
+        else if (m == Modules.CRYSTALS) out.add("Crystals " + count(p, Items.END_CRYSTAL));
+        else if (m == Modules.GAPPLES) out.add("Gapples " + count(p, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE));
+        else if (m == Modules.DURABILITY) {
+            ItemStack held = p.getMainHandItem();
+            if (held.isDamageableItem()) out.add("Durability " + (held.getMaxDamage() - held.getDamageValue()));
+            else if (preview) out.add("Durability 1561");
+        } else if (m == Modules.POTIONS) {
+            for (MobEffectInstance e : p.getActiveEffects()) {
+                int s = e.getDuration() / 20;
+                String time = e.isInfiniteDuration() ? "**:**" : String.format(Locale.ROOT, "%d:%02d", s / 60, s % 60);
+                String level = e.getAmplifier() > 0 ? " " + (e.getAmplifier() + 1) : "";
+                out.add(e.getEffect().value().getDisplayName().getString() + level + "  " + time);
+            }
+            if (out.isEmpty() && preview) out.add("Speed 2  1:30");
+        } else if (m == Modules.COOLDOWNS) {
+            cooldown(out, client, p, "Pearl", Items.ENDER_PEARL);
+            cooldown(out, client, p, "Gapple", Items.GOLDEN_APPLE);
+            if (out.isEmpty() && preview) out.add("Pearl 60%");
+        } else if (m == Modules.WARNINGS) {
+            colour = 0xFFFF5555;
+            if (p.getHealth() <= m.get("health") * 2) out.add("LOW HEALTH");
+            if (p.getFoodData().getFoodLevel() <= m.get("food")) out.add("LOW FOOD");
+            ItemStack held = p.getMainHandItem();
+            if (held.isDamageableItem() && held.getMaxDamage() - held.getDamageValue() < held.getMaxDamage() / 10) {
+                out.add("ITEM ALMOST BROKEN");
+            }
+            if (out.isEmpty() && preview) out.add("LOW HEALTH");
+        }
+        return lines(g, client, m, out, colour);
+    }
+
+    private static void cooldown(List<String> out, Minecraft client, LocalPlayer p, String label, Item item) {
+        float left = p.getCooldowns().getCooldownPercent(new ItemStack(item),
+                client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        if (left > 0) out.add(label + " " + Math.round(left * 100) + "%");
+    }
+
+    private static int count(LocalPlayer p, Item... items) {
+        int count = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack stack = p.getInventory().getItem(i);
+            for (Item item : items) {
+                if (stack.is(item)) count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    private static void key(GuiGraphics g, Minecraft client, Module m, String label, boolean down,
+            int x, int y, int w, int colour) {
+        int alpha = (int) (m.get("opacity") * 255);
+        Draw.round(g, x, y, w, 18, down ? m.argb("pressed") : alpha << 24 | 0x111318);
+        g.drawString(client.font, label, x + (w - client.font.width(label)) / 2, y + 5,
+                down ? 0xFF111318 : colour, false);
+    }
+
+    private static int[] keys(GuiGraphics g, Minecraft client, Module m, int colour) {
+        var o = client.options;
+        key(g, client, m, "W", o.keyUp.isDown(), 20, 0, 18, colour);
+        key(g, client, m, "A", o.keyLeft.isDown(), 0, 20, 18, colour);
+        key(g, client, m, "S", o.keyDown.isDown(), 20, 20, 18, colour);
+        key(g, client, m, "D", o.keyRight.isDown(), 40, 20, 18, colour);
+        key(g, client, m, "LMB", o.keyAttack.isDown(), 0, 40, 28, colour);
+        key(g, client, m, "RMB", o.keyUse.isDown(), 30, 40, 28, colour);
+        key(g, client, m, "SPACE", o.keyJump.isDown(), 0, 60, 58, colour);
+        return new int[] {58, 78};
+    }
+
+    private static int[] armor(GuiGraphics g, Minecraft client, Module m, int colour, boolean preview) {
+        ItemStack[] sample = {new ItemStack(Items.NETHERITE_HELMET), new ItemStack(Items.NETHERITE_CHESTPLATE),
+                new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.NETHERITE_BOOTS)};
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        boolean bare = true;
+        for (EquipmentSlot slot : slots) bare &= client.player.getItemBySlot(slot).isEmpty();
+        if (bare && !preview) return new int[] {0, 0};
+        box(g, m, 0, 0, 52, 74);
+        for (int i = 0; i < 4; i++) {
+            ItemStack stack = bare ? sample[i] : client.player.getItemBySlot(slots[i]);
+            if (stack.isEmpty()) continue;
+            g.renderItem(stack, 3, 2 + i * 18);
+            if (stack.isDamageableItem()) {
+                int left = stack.getMaxDamage() - stack.getDamageValue();
+                g.drawString(client.font, String.valueOf(left), 23, 6 + i * 18, colour, true);
+            }
+        }
+        return new int[] {52, 74};
     }
 
     /** Sampled once per frame, so clicks shorter than a frame can be missed. */
     private static void trackClicks(Minecraft client) {
         long now = System.currentTimeMillis();
-        boolean down = client.screen == null && client.mouseHandler.isLeftPressed();
-        if (down && !wasDown) CLICKS.addLast(now);
-        wasDown = down;
-        while (!CLICKS.isEmpty() && now - CLICKS.peekFirst() > 1000) CLICKS.removeFirst();
+        boolean left = client.screen == null && client.mouseHandler.isLeftPressed();
+        boolean right = client.screen == null && client.mouseHandler.isRightPressed();
+        if (left && !wasLeft) LEFT.addLast(now);
+        if (right && !wasRight) RIGHT.addLast(now);
+        wasLeft = left;
+        wasRight = right;
+        while (!LEFT.isEmpty() && now - LEFT.peekFirst() > 1000) LEFT.removeFirst();
+        while (!RIGHT.isEmpty() && now - RIGHT.peekFirst() > 1000) RIGHT.removeFirst();
     }
 
-    static String text(String id, Minecraft client) {
-        LocalPlayer player = client.player;
-        if (player == null) return id;
-        return switch (id) {
-            case "fps" -> "FPS " + client.getFps();
-            case "cps" -> "CPS " + CLICKS.size();
-            case "ping" -> {
-                PlayerInfo info = client.getConnection() == null ? null
-                        : client.getConnection().getPlayerInfo(player.getUUID());
-                yield info == null ? "Ping -" : "Ping " + info.getLatency() + " ms";
-            }
-            case "coords" -> "XYZ " + player.getBlockX() + " " + player.getBlockY() + " " + player.getBlockZ();
-            case "direction" -> "Facing " + player.getDirection().getName();
-            case "clock" -> LocalTime.now().format(CLOCK);
-            case "totems" -> {
-                int count = 0;
-                for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                    ItemStack stack = player.getInventory().getItem(i);
-                    if (stack.is(Items.TOTEM_OF_UNDYING)) count += stack.getCount();
-                }
-                yield "Totems held " + count;
-            }
-            default -> id;
-        };
+    static void crosshair(GuiGraphics g) {
+        Module m = Modules.CROSSHAIR;
+        int cx = g.guiWidth() / 2;
+        int cy = g.guiHeight() / 2;
+        int len = (int) m.get("length");
+        int gap = (int) m.get("gap");
+        int t = (int) m.get("thickness");
+        int colour = m.argb("color");
+        int a = -t / 2;
+        g.fill(cx - gap - len, cy + a, cx - gap, cy + a + t, colour);
+        g.fill(cx + gap + 1, cy + a, cx + gap + 1 + len, cy + a + t, colour);
+        g.fill(cx + a, cy - gap - len, cx + a + t, cy - gap, colour);
+        g.fill(cx + a, cy + gap + 1, cx + a + t, cy + gap + 1 + len, colour);
+        if (m.flag("dot")) g.fill(cx + a, cy + a, cx + a + t, cy + a + t, colour);
     }
 }

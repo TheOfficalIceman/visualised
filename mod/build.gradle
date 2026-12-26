@@ -2,7 +2,7 @@ plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
     id 'java'
 }
-version = '0.1.0'
+version = '0.2.0'
 group = 'com.topplugins'
 base { archivesName = 'visualised-pvp-1.21.11' }
 
@@ -15,4 +15,14 @@ dependencies {
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
     withSourcesJar()
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'visualised_pvp_test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
 }

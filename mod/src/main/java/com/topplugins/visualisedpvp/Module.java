@@ -1,0 +1,89 @@
+package com.topplugins.visualisedpvp;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** One feature with its settings. */
+public final class Module {
+    public enum Kind { TOGGLE, SLIDER, COLOR }
+
+    public record Setting(String id, String name, Kind kind, double def, double min, double max, double step) {}
+
+    public final String id;
+    public final String name;
+    public final String category;
+    public final String description;
+    public final List<Setting> settings = new ArrayList<>();
+    public boolean defaultOn;
+    public boolean hud;
+    public int defaultX;
+    public int defaultY;
+
+    Module(String id, String name, String category, String description) {
+        this.id = id;
+        this.name = name;
+        this.category = category;
+        this.description = description;
+    }
+
+    Module on() {
+        defaultOn = true;
+        return this;
+    }
+
+    Module hud(int x, int y) {
+        hud = true;
+        defaultX = x;
+        defaultY = y;
+        slider("scale", "Size", 1, .5, 2.5, .05);
+        color("color", "Text colour", 0xFFF1F3F7);
+        toggle("background", "Background", true);
+        slider("opacity", "Background opacity", .55, 0, 1, .05);
+        return this;
+    }
+
+    Module toggle(String sid, String label, boolean def) {
+        settings.add(new Setting(sid, label, Kind.TOGGLE, def ? 1 : 0, 0, 1, 1));
+        return this;
+    }
+
+    Module slider(String sid, String label, double def, double min, double max, double step) {
+        settings.add(new Setting(sid, label, Kind.SLIDER, def, min, max, step));
+        return this;
+    }
+
+    Module color(String sid, String label, int argb) {
+        settings.add(new Setting(sid, label, Kind.COLOR, argb, 0, 0, 0));
+        return this;
+    }
+
+    public boolean enabled() {
+        return VisualisedPvp.config.state(this).enabled;
+    }
+
+    public void setEnabled(boolean value) {
+        VisualisedPvp.config.state(this).enabled = value;
+    }
+
+    public double get(String sid) {
+        Double saved = VisualisedPvp.config.state(this).values.get(sid);
+        for (Setting s : settings) {
+            if (!s.id().equals(sid)) continue;
+            if (saved == null || !Double.isFinite(saved)) return s.def();
+            return s.kind() == Kind.SLIDER ? Math.max(s.min(), Math.min(s.max(), saved)) : saved;
+        }
+        throw new IllegalArgumentException(sid);
+    }
+
+    public void set(String sid, double value) {
+        VisualisedPvp.config.state(this).values.put(sid, value);
+    }
+
+    public boolean flag(String sid) {
+        return get(sid) != 0;
+    }
+
+    public int argb(String sid) {
+        return (int) (long) get(sid);
+    }
+}
