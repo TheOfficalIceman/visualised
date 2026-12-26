@@ -93,12 +93,12 @@ public final class MenuScreen extends Screen {
         int y = top + 30;
         for (String c : Modules.CATEGORIES) {
             boolean active = c.equals(category) && query.isEmpty();
-            if (active || Draw.inside(mouseX, mouseY, left + 6, y, SIDE - 12, 18)) {
-                Draw.round(g, left + 6, y, SIDE - 12, 18, active ? Draw.CARD : 0x80202631);
+            if (active || Draw.inside(mouseX, mouseY, left + 6, y, SIDE - 12, 16)) {
+                Draw.round(g, left + 6, y, SIDE - 12, 16, active ? Draw.CARD : 0x80202631);
             }
-            if (active) g.fill(left + 6, y + 4, left + 8, y + 14, Draw.CYAN);
-            g.drawString(font, c, left + 14, y + 5, active ? Draw.CYAN : Draw.MUTED, false);
-            y += 20;
+            if (active) g.fill(left + 6, y + 3, left + 8, y + 13, Draw.CYAN);
+            g.drawString(font, c, left + 14, y + 4, active ? Draw.CYAN : Draw.MUTED, false);
+            y += 18;
         }
         sideButton(g, "Edit HUD", top + h - 62, mouseX, mouseY, Draw.BLUE);
         sideButton(g, font.plainSubstrByWidth(VisualisedPvp.config.profile, 62), top + h - 42, mouseX, mouseY, Draw.TEXT);
@@ -134,6 +134,7 @@ public final class MenuScreen extends Screen {
             int x = left + SIDE + 8 + i % columns() * (cw + 4);
             int y = bodyTop() + i / columns() * (CARD_H + 4) - scroll;
             boolean hover = Draw.inside(mouseX, mouseY, x, y, cw, CARD_H);
+            if (y + CARD_H < bodyTop() || y > bodyTop() + bodyHeight()) continue;
             boolean on = m.enabled();
             Draw.round(g, x, y, cw, CARD_H, hover ? Draw.CYAN : Draw.BORDER);
             Draw.round(g, x + 1, y + 1, cw - 2, CARD_H - 2, Draw.CARD);
@@ -206,14 +207,14 @@ public final class MenuScreen extends Screen {
         if (mx < left + SIDE) {
             int y = top + 30;
             for (String c : Modules.CATEGORIES) {
-                if (Draw.inside(mx, my, left + 6, y, SIDE - 12, 18)) {
+                if (Draw.inside(mx, my, left + 6, y, SIDE - 12, 16)) {
                     category = c;
                     open = null;
                     scroll = 0;
                     search.setValue("");
                     return true;
                 }
-                y += 20;
+                y += 18;
             }
             Config config = VisualisedPvp.config;
             if (Draw.inside(mx, my, left + 6, top + h - 62, SIDE - 12, 17)) minecraft.setScreen(new HudEditorScreen());

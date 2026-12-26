@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
@@ -40,7 +41,8 @@ final class Hud {
         Config.State state = VisualisedPvp.config.state(m);
         float scale = (float) m.get("scale");
         g.pose().pushMatrix();
-        g.pose().translate(state.x, state.y);
+        // Keep modules on screen after a resolution change.
+        g.pose().translate(Math.min(state.x, g.guiWidth() - 16), Math.min(state.y, g.guiHeight() - 10));
         g.pose().scale(scale, scale);
         int[] size = content(g, client, m, preview);
         g.pose().popMatrix();
@@ -70,8 +72,15 @@ final class Hud {
         int colour = m.argb("color");
         if (m == Modules.KEYS) return keys(g, client, m, colour);
         if (m == Modules.ARMOR) return armor(g, client, m, colour, preview);
+        if (m == Modules.COMPASS) return compass(g, client, m, colour);
+        if (m == Modules.INVENTORY) return inventory(g, client, m);
+        if (m == Modules.OFFHAND) return offhand(g, client, m, colour, preview);
         List<String> out = new ArrayList<>();
-        if (m == Modules.FPS) out.add(client.getFps() + " FPS");
+        if (m.reader != null) {
+            String line = m.reader.apply(client);
+            if (line != null) out.add(line);
+            else if (preview) out.add(m.name);
+        } else if (m == Modules.FPS) out.add(client.getFps() + " FPS");
         else if (m == Modules.CPS) out.add(LEFT.size() + " | " + RIGHT.size() + " CPS");
         else if (m == Modules.PING) {
             PlayerInfo info = client.getConnection() == null ? null : client.getConnection().getPlayerInfo(p.getUUID());
@@ -114,6 +123,7 @@ final class Hud {
             if (held.isDamageableItem() && held.getMaxDamage() - held.getDamageValue() < held.getMaxDamage() / 10) {
                 out.add("ITEM ALMOST BROKEN");
             }
+            if (count(p, Items.TOTEM_OF_UNDYING) < m.get("totems")) out.add("LOW TOTEMS");
             if (out.isEmpty() && preview) out.add("LOW HEALTH");
         }
         return lines(g, client, m, out, colour);
@@ -125,7 +135,7 @@ final class Hud {
         if (left > 0) out.add(label + " " + Math.round(left * 100) + "%");
     }
 
-    private static int count(LocalPlayer p, Item... items) {
+    static int count(LocalPlayer p, Item... items) {
         int count = 0;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             ItemStack stack = p.getInventory().getItem(i);
@@ -174,6 +184,46 @@ final class Hud {
             }
         }
         return new int[] {52, 74};
+    }
+
+    private static int[] compass(GuiGraphics g, Minecraft client, Module m, int colour) {
+        box(g, m, 0, 0, 130, 16);
+        String[] names = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
+        float yaw = client.player.getYRot();
+        for (int i = 0; i < names.length; i++) {
+            float offset = Mth.wrapDegrees(i * 45 - yaw);
+            if (Math.abs(offset) > 80) continue;
+            int x = 65 + Math.round(offset * .7f) - client.font.width(names[i]) / 2;
+            g.drawString(client.font, names[i], x, 4, colour, true);
+        }
+        g.fill(65, 13, 66, 16, Draw.CYAN);
+        return new int[] {130, 16};
+    }
+
+    private static int[] inventory(GuiGraphics g, Minecraft client, Module m) {
+        box(g, m, 0, 0, 164, 56);
+        for (int i = 0; i < 27; i++) {
+            ItemStack stack = client.player.getInventory().getItem(i + 9);
+            int x = 2 + i % 9 * 18;
+            int y = 2 + i / 9 * 18;
+            g.renderItem(stack, x, y);
+            g.renderItemDecorations(client.font, stack, x, y);
+        }
+        return new int[] {164, 56};
+    }
+
+    private static int[] offhand(GuiGraphics g, Minecraft client, Module m, int colour, boolean preview) {
+        ItemStack stack = client.player.getOffhandItem();
+        if (stack.isEmpty()) {
+            if (!preview) return new int[] {0, 0};
+            stack = new ItemStack(Items.TOTEM_OF_UNDYING);
+        }
+        String text = String.valueOf(Math.max(1, count(client.player, stack.getItem())));
+        int w = 24 + client.font.width(text) + 4;
+        box(g, m, 0, 0, w, 20);
+        g.renderItem(stack, 3, 2);
+        g.drawString(client.font, text, 24, 6, colour, true);
+        return new int[] {w, 20};
     }
 
     /** Sampled once per frame, so clicks shorter than a frame can be missed. */

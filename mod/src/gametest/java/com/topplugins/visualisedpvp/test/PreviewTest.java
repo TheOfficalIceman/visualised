@@ -14,6 +14,12 @@ public class PreviewTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.waitTicks(20);
+        // This mixin target normally loads on joining a world; load it now so a bad hook fails the run.
+        try {
+            Class.forName("net.minecraft.client.multiplayer.ClientPacketListener");
+        } catch (ClassNotFoundException ex) {
+            throw new AssertionError(ex);
+        }
         context.takeScreenshot("1-title");
         context.setScreen(MenuScreen::new);
         context.waitTicks(10);

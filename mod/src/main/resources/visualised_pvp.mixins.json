@@ -2,6 +2,7 @@
   "required": true,
   "package": "com.topplugins.visualisedpvp.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["ScreenEffectRendererMixin", "ItemInHandRendererMixin", "GameRendererMixin"],
+  "client": ["ScreenEffectRendererMixin", "ItemInHandRendererMixin", "GameRendererMixin",
+    "ClientPacketListenerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

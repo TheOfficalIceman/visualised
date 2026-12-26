@@ -8,11 +8,14 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
 
 public final class VisualisedPvp implements ClientModInitializer {
@@ -21,6 +24,8 @@ public final class VisualisedPvp implements ClientModInitializer {
             .resolve("visualised_pvp").resolve("config.json");
     public static Config config = Config.defaults();
     private static boolean sprintHeld;
+    private static boolean sneakHeld;
+    private static boolean wasDead;
 
     public static void save() {
         config.save(FILE);
@@ -37,7 +42,23 @@ public final class VisualisedPvp implements ClientModInitializer {
         Zoom.key = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.visualised_pvp.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
 
+        KeyMapping copy = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.visualised_pvp.copy", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (level.isClientSide()) Combat.attack(Minecraft.getInstance(), entity);
+            return InteractionResult.PASS;
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            tickExtras(client);
+            while (copy.consumeClick()) {
+                if (client.player != null && Modules.COPY_COORDS.enabled()) {
+                    String at = client.player.getBlockX() + " " + client.player.getBlockY() + " " + client.player.getBlockZ();
+                    client.keyboardHandler.setClipboard(at);
+                    client.player.displayClientMessage(Component.literal("Copied " + at), true);
+                }
+            }
             while (menu.consumeClick()) {
                 if (client.screen == null) client.setScreen(new MenuScreen());
             }
@@ -60,11 +81,45 @@ public final class VisualisedPvp implements ClientModInitializer {
             }
         });
 
+        hideable(VanillaHudElements.MISC_OVERLAYS, Modules.NO_OVERLAYS);
+        hideable(VanillaHudElements.BOSS_BAR, Modules.NO_BOSSBAR);
+        hideable(VanillaHudElements.SCOREBOARD, Modules.NO_SCOREBOARD);
+        hideable(VanillaHudElements.STATUS_EFFECTS, Modules.NO_EFFECT_ICONS);
+        hideable(VanillaHudElements.TITLE_AND_SUBTITLE, Modules.NO_TITLES);
+        hideable(VanillaHudElements.OVERLAY_MESSAGE, Modules.NO_ACTIONBAR);
+
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof TitleScreen) {
                 ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) ->
                         graphics.drawString(client.font, CREDIT, 2, height - 20, 0xFF36C5CE, true));
             }
         });
+    }
+
+    private static void hideable(Identifier element, Module module) {
+        HudElementRegistry.replaceElement(element, vanilla -> (graphics, delta) -> {
+            if (!module.enabled()) vanilla.render(graphics, delta);
+        });
+    }
+
+    private static void tickExtras(Minecraft client) {
+        Combat.tick(client);
+        boolean sneak = client.player != null && Modules.SNEAK.enabled() && !client.options.toggleCrouch().get()
+                && client.screen == null;
+        if (sneak) client.options.keyShift.setDown(true);
+        else if (sneakHeld) client.options.keyShift.setDown(false);
+        sneakHeld = sneak;
+
+        if (client.level != null && Modules.CLEAR_WEATHER.enabled()) {
+            client.level.setRainLevel(0);
+            client.level.setThunderLevel(0);
+        }
+
+        boolean dead = client.player != null && client.player.isDeadOrDying();
+        if (dead && !wasDead && Modules.DEATH_MESSAGE.enabled()) {
+            client.player.displayClientMessage(Component.literal("You died at " + client.player.getBlockX() + " "
+                    + client.player.getBlockY() + " " + client.player.getBlockZ()), false);
+        }
+        wasDead = dead;
     }
 }

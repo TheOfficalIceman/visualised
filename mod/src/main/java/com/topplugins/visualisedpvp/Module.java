@@ -2,6 +2,8 @@ package com.topplugins.visualisedpvp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import net.minecraft.client.Minecraft;
 
 /** One feature with its settings. */
 public final class Module {
@@ -18,6 +20,8 @@ public final class Module {
     public boolean hud;
     public int defaultX;
     public int defaultY;
+    /** Text for a one-line HUD module, or null when there is nothing to show. */
+    Function<Minecraft, String> reader;
 
     Module(String id, String name, String category, String description) {
         this.id = id;

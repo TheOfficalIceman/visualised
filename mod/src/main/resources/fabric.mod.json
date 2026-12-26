@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "visualised_pvp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "name": "Visualised PvP",
   "description": "Client-side PvP visuals and HUD. By TopPlugins - CryVux",
   "authors": ["CryVux"],

@@ -18,6 +18,11 @@ public class GameRendererMixin {
         if (Modules.NO_HURT.enabled()) ci.cancel();
     }
 
+    @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
+    private void visualisedPvp$noBob(CallbackInfo ci) {
+        if (Modules.NO_BOB.enabled()) ci.cancel();
+    }
+
     @Inject(method = "displayItemActivation", at = @At("HEAD"), cancellable = true)
     private void visualisedPvp$noTotem(ItemStack stack, CallbackInfo ci) {
         if (Modules.NO_TOTEM.enabled() && stack.is(Items.TOTEM_OF_UNDYING)) ci.cancel();
