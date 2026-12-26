@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (not yet released)
+- 34 new modules
+- Rounded look for the mod menu, launcher and website
+- Animated trailer in five languages
+
 ## 0.4.0 (not yet released)
 - Mod: menu themes, layout options, HUD text styles, crosshair shapes
 - Launcher: themes, backgrounds, layout options

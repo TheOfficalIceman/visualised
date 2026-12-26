@@ -140,23 +140,14 @@ public final class MenuScreen extends Screen {
     private void hotbar(GuiGraphics g, int mouseX, int mouseY) {
         int y = slotY();
         int sw = slotWidth();
-        int selected = -1;
+        Draw.rounded(g, slotX(0) - 3, y - 3, sw * Modules.CATEGORIES.length + 6, HOTBAR + 3, 14, Draw.PANEL);
         for (int i = 0; i < Modules.CATEGORIES.length; i++) {
             boolean active = Modules.CATEGORIES[i].equals(category) && query.isEmpty();
             boolean hover = Draw.inside(mouseX, mouseY, slotX(i), y, sw, HOTBAR - 3);
-            Draw.box(g, slotX(i), y, sw, HOTBAR - 3, Draw.BORDER, active || hover ? Draw.CARD : Draw.PANEL);
-            if (active) selected = i;
+            if (active || hover) Draw.box(g, slotX(i), y, sw, HOTBAR - 3, active ? Draw.LAMP : Draw.BORDER, Draw.CARD);
             g.renderItem(new ItemStack(ICONS[i]), slotX(i) + (sw - 16) / 2, y + 3);
             String name = Modules.CATEGORIES[i];
             g.drawString(font, name, slotX(i) + (sw - font.width(name)) / 2, y + 21, active ? Draw.TEXT : Draw.MUTED, false);
-        }
-        // The selected slot gets the thick frame, drawn last so it overlaps its neighbours.
-        if (selected >= 0) {
-            int x = slotX(selected);
-            g.fill(x - 1, y - 1, x + sw + 1, y + 1, Draw.TEXT);
-            g.fill(x - 1, y + HOTBAR - 4, x + sw + 1, y + HOTBAR - 2, Draw.TEXT);
-            g.fill(x - 1, y + 1, x + 1, y + HOTBAR - 4, Draw.TEXT);
-            g.fill(x + sw - 1, y + 1, x + sw + 1, y + HOTBAR - 4, Draw.TEXT);
         }
     }
 
@@ -215,9 +206,9 @@ public final class MenuScreen extends Screen {
             } else if (s.kind() == Module.Kind.SLIDER) {
                 double t = (open.get(s.id()) - s.min()) / (s.max() - s.min());
                 int sx = sliderX();
-                g.fill(sx, y + 9, sx + sliderW(), y + 13, Draw.PANEL);
-                g.fill(sx, y + 9, sx + (int) (t * sliderW()), y + 13, Draw.LAMP);
-                Draw.box(g, sx + (int) (t * sliderW()) - 3, y + 5, 7, 12, Draw.COPPER, Draw.TEXT);
+                Draw.rounded(g, sx, y + 9, sliderW(), 4, 2, Draw.PANEL);
+                Draw.rounded(g, sx, y + 9, (int) (t * sliderW()), 4, 2, Draw.LAMP);
+                Draw.rounded(g, sx + (int) (t * sliderW()) - 5, y + 6, 10, 10, 5, Draw.TEXT);
                 String value = s.step() >= 1 ? String.valueOf((int) open.get(s.id()))
                         : String.format(Locale.ROOT, "%.2f", open.get(s.id()));
                 g.drawString(font, value, sx + sliderW() + 8, y + 7, Draw.MUTED, false);
@@ -228,8 +219,8 @@ public final class MenuScreen extends Screen {
                 int sx = sliderX();
                 int current = open.argb(s.id());
                 for (int i = 0; i < SWATCHES.length; i++) {
-                    if (SWATCHES[i] == current) Draw.round(g, sx + i * 14 - 2, y + 3, 15, 15, Draw.TEXT);
-                    Draw.round(g, sx + i * 14, y + 5, 11, 11, SWATCHES[i]);
+                    if (SWATCHES[i] == current) Draw.rounded(g, sx + i * 14 - 2, y + 3, 15, 15, 7, Draw.TEXT);
+                    Draw.rounded(g, sx + i * 14, y + 5, 11, 11, 5, SWATCHES[i]);
                 }
                 int hueX = sx + SWATCHES.length * 14 + 6;
                 for (int i = 0; i < hueWidth(); i++) {

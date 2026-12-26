@@ -1,4 +1,4 @@
-# Visualised PvP (mod, milestone 0.4.0)
+# Visualised PvP (mod, milestone 0.5.0)
 By TopPlugins - CryVux · https://discord.gg/F9qKKu3wYk
 
 **Status: compiles, starts and shows its menus in GitHub's test. HUD and in-world features are not yet checked in a world.**

@@ -1,6 +1,7 @@
 package com.topplugins.visualisedpvp;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -11,6 +12,11 @@ import net.minecraft.world.entity.player.Player;
 public final class Combat {
     static int ownPops;
     static int otherPops;
+    static double distance;
+    static int jumps;
+    static int attacks;
+    private static boolean wasOnGround;
+    private static long lastBeat;
     private static int combo;
     private static long lastAttack;
 
@@ -22,6 +28,7 @@ public final class Combat {
 
     static void attack(Minecraft client, Entity target) {
         if (!(target instanceof LivingEntity) || client.player == null) return;
+        attacks++;
         combo = combo() + 1;
         lastAttack = System.currentTimeMillis();
         Module particles = Modules.HIT_PARTICLES;
@@ -38,7 +45,20 @@ public final class Combat {
     }
 
     static void tick(Minecraft client) {
-        if (client.player != null && client.player.hurtTime > 0) combo = 0;
+        LocalPlayer p = client.player;
+        if (p == null || client.isPaused()) return;
+        if (p.hurtTime > 0) combo = 0;
+        double moved = Math.hypot(p.getX() - p.xo, p.getZ() - p.zo);
+        // Ignore teleports.
+        if (moved < 10) distance += moved;
+        if (wasOnGround && !p.onGround() && p.getDeltaMovement().y > 0) jumps++;
+        wasOnGround = p.onGround();
+        Module beat = Modules.HEARTBEAT;
+        if (beat.enabled() && p.isAlive() && p.getHealth() <= beat.get("health") * 2
+                && System.currentTimeMillis() - lastBeat > 1000) {
+            lastBeat = System.currentTimeMillis();
+            p.playSound(SoundEvents.WARDEN_HEARTBEAT, (float) beat.get("volume"), 1);
+        }
     }
 
     public static void totemPopped(Minecraft client, Entity entity) {

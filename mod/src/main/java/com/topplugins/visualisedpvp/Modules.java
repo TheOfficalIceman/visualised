@@ -71,12 +71,41 @@ public final class Modules {
     private static Module info(String id, String name, String category, String description,
             Function<Minecraft, String> reader) {
         int i = slot++;
-        Module m = add(id, name, category, description).hud(100 + i / 8 * 90, 90 + i % 8 * 16);
+        Module m = add(id, name, category, description).hud(100 + i / 10 * 80 % 400, 60 + i % 10 * 16);
         m.reader = reader;
         return m;
     }
 
     static {
+        info("shields", "Shield Counter", "PvP", "Shields carried", c -> Readouts.count(c, "Shields", Items.SHIELD));
+        info("windcharges", "Wind Charges", "PvP", "Wind charges carried", c -> Readouts.count(c, "Wind", Items.WIND_CHARGE));
+        info("anchors", "Anchor Counter", "PvP", "Respawn anchors carried", c -> Readouts.count(c, "Anchors", Items.RESPAWN_ANCHOR));
+        info("glowstone", "Glowstone Counter", "PvP", "Glowstone for anchors", c -> Readouts.count(c, "Glowstone", Items.GLOWSTONE));
+        info("tnt", "TNT Counter", "PvP", "TNT carried", c -> Readouts.count(c, "TNT", Items.TNT));
+        info("chorus", "Chorus Counter", "PvP", "Chorus fruit carried", c -> Readouts.count(c, "Chorus", Items.CHORUS_FRUIT));
+        info("rockets", "Rocket Counter", "World", "Firework rockets carried", c -> Readouts.count(c, "Rockets", Items.FIREWORK_ROCKET));
+        info("water", "Water Buckets", "PvP", "Water buckets carried", c -> Readouts.count(c, "Water", Items.WATER_BUCKET));
+        info("lava", "Lava Buckets", "PvP", "Lava buckets carried", c -> Readouts.count(c, "Lava", Items.LAVA_BUCKET));
+        info("snowballs", "Snowball Counter", "PvP", "Snowballs carried", c -> Readouts.count(c, "Snowballs", Items.SNOWBALL));
+        info("trialkeys", "Trial Keys", "World", "Trial keys carried", c -> Readouts.count(c, "Trial keys", Items.TRIAL_KEY));
+        info("ominouskeys", "Ominous Keys", "World", "Ominous keys carried", c -> Readouts.count(c, "Ominous keys", Items.OMINOUS_TRIAL_KEY));
+        info("precise", "Precise Position", "World", "Coordinates with decimals", Readouts::precise);
+        info("axis", "Facing Axis", "World", "Which axis you look along", Readouts::axis);
+        info("movement", "Movement State", "HUD", "Sprint, sneak, swim or fly", Readouts::movement);
+        info("fall", "Fall Distance", "World", "Blocks fallen so far", Readouts::fall);
+        info("air", "Air Supply", "PvP", "Breath left underwater", Readouts::air);
+        info("absorption", "Absorption", "PvP", "Golden hearts you have", Readouts::absorption);
+        info("hunger", "Food Level", "PvP", "Food points out of 20", Readouts::hunger);
+        info("slot", "Hotbar Slot", "HUD", "Selected slot number", Readouts::slot);
+        info("reachblock", "Block Distance", "World", "Distance to aimed block", Readouts::blockDistance);
+        info("weather", "Weather", "World", "Clear, rain or thunder", Readouts::weather);
+        info("dimension", "Dimension", "World", "Which dimension you are in", Readouts::dimension);
+        info("gametime", "World Time", "World", "Time of day in the world", Readouts::worldTime);
+        info("gamemode", "Game Mode", "HUD", "Your current game mode", Readouts::gameMode);
+        info("elytra", "Elytra Durability", "World", "Uses left on your elytra", Readouts::elytra);
+        info("distance", "Distance Travelled", "HUD", "Blocks moved this session", Readouts::distance);
+        info("jumps", "Jump Counter", "HUD", "Jumps this session", Readouts::jumps);
+        info("attacks", "Attack Counter", "PvP", "Attacks this session", Readouts::attacks);
         info("memory", "Memory", "HUD", "Game memory in use", Readouts::memory);
         info("frametime", "Frame Time", "HUD", "Milliseconds per frame", Readouts::frameTime);
         info("date", "Date", "HUD", "Today's date", Readouts::date);
@@ -137,8 +166,17 @@ public final class Modules {
             .slider("width", "Menu width", 430, 360, 560, 10)
             .slider("height", "Menu height", 250, 200, 340, 10)
             .slider("opacity", "Panel opacity", .96, .4, 1, .02)
-            .toggle("rivets", "Corner rivets", true)
+            .slider("corners", "Roundness", 7, 0, 10, 1)
             .toggle("descriptions", "Card descriptions", true);
+
+    public static final Module HEALTH_TINT = add("healthtint", "Low Health Tint", "PvP", "Red edges when health is low")
+            .slider("health", "Health (hearts)", 4, 1, 10, .5).slider("strength", "Strength", .5, .1, 1, .05);
+    public static final Module HEARTBEAT = add("heartbeat", "Heartbeat", "PvP", "Sound while health is low")
+            .slider("health", "Health (hearts)", 4, 1, 10, .5).slider("volume", "Volume", .6, .1, 1, .05);
+    public static final Module CINEMA = add("cinema", "Cinematic Bars", "Visuals", "Black bars for recording")
+            .slider("size", "Height", 10, 4, 25, 1);
+    public static final Module NO_HELD_NAME = add("noheldname", "Hide Item Popup", "Visuals", "Name above the hotbar");
+    public static final Module NO_SUBTITLES = add("nosubtitles", "Hide Subtitles", "Visuals", "Sound captions");
 
     private Modules() {}
 }

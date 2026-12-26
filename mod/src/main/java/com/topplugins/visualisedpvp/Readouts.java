@@ -7,10 +7,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -22,6 +24,89 @@ final class Readouts {
 
     private static String format(String pattern, Object... args) {
         return String.format(Locale.ROOT, pattern, args);
+    }
+
+    static String precise(Minecraft c) {
+        return format("%.2f / %.2f / %.2f", c.player.getX(), c.player.getY(), c.player.getZ());
+    }
+
+    static String axis(Minecraft c) {
+        return switch (c.player.getDirection()) {
+            case NORTH -> "Looking -Z";
+            case SOUTH -> "Looking +Z";
+            case WEST -> "Looking -X";
+            default -> "Looking +X";
+        };
+    }
+
+    static String movement(Minecraft c) {
+        LocalPlayer p = c.player;
+        if (p.getAbilities().flying || p.isFallFlying()) return "Flying";
+        if (p.isSwimming()) return "Swimming";
+        if (p.isShiftKeyDown()) return "Sneaking";
+        return p.isSprinting() ? "Sprinting" : "Walking";
+    }
+
+    static String fall(Minecraft c) {
+        return c.player.fallDistance > 1.5 ? format("Fall %.1f", (double) c.player.fallDistance) : null;
+    }
+
+    static String air(Minecraft c) {
+        int air = c.player.getAirSupply();
+        return air < c.player.getMaxAirSupply() ? "Air " + Math.max(0, air / 20) + "s" : null;
+    }
+
+    static String absorption(Minecraft c) {
+        float extra = c.player.getAbsorptionAmount();
+        return extra > 0 ? format("+%.1f hearts", extra / 2.0) : null;
+    }
+
+    static String hunger(Minecraft c) {
+        return "Food " + c.player.getFoodData().getFoodLevel() + "/20";
+    }
+
+    static String slot(Minecraft c) {
+        return "Slot " + (c.player.getInventory().getSelectedSlot() + 1);
+    }
+
+    static String blockDistance(Minecraft c) {
+        HitResult hit = c.hitResult;
+        if (hit == null || hit.getType() != HitResult.Type.BLOCK) return null;
+        return format("%.1f blocks away", hit.getLocation().distanceTo(c.player.getEyePosition()));
+    }
+
+    static String weather(Minecraft c) {
+        return c.level.isThundering() ? "Thunder" : c.level.isRaining() ? "Rain" : "Clear";
+    }
+
+    static String dimension(Minecraft c) {
+        return c.level.dimension().identifier().getPath().replace('_', ' ');
+    }
+
+    static String worldTime(Minecraft c) {
+        long time = (c.level.getDayTime() + 6000) % 24000;
+        return format("World %02d:%02d", time / 1000, time % 1000 * 60 / 1000);
+    }
+
+    static String gameMode(Minecraft c) {
+        return c.gameMode == null ? null : c.gameMode.getPlayerMode().getName();
+    }
+
+    static String elytra(Minecraft c) {
+        ItemStack chest = c.player.getItemBySlot(EquipmentSlot.CHEST);
+        return chest.is(Items.ELYTRA) ? "Elytra " + (chest.getMaxDamage() - chest.getDamageValue()) : null;
+    }
+
+    static String distance(Minecraft c) {
+        return format("Moved %.0f blocks", Combat.distance);
+    }
+
+    static String jumps(Minecraft c) {
+        return "Jumps " + Combat.jumps;
+    }
+
+    static String attacks(Minecraft c) {
+        return "Attacks " + Combat.attacks;
     }
 
     static String memory(Minecraft c) {

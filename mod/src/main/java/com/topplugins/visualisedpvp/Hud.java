@@ -31,8 +31,32 @@ final class Hud {
     static void render(GuiGraphics g, Minecraft client) {
         if (client.player == null || client.options.hideGui) return;
         trackClicks(client);
+        overlays(g, client);
         for (Module m : Modules.ALL) {
             if (m.hud && m.enabled()) draw(g, client, m, false);
+        }
+    }
+
+    /** Full screen effects, drawn under the HUD modules. */
+    private static void overlays(GuiGraphics g, Minecraft client) {
+        int w = g.guiWidth();
+        int h = g.guiHeight();
+        Module tint = Modules.HEALTH_TINT;
+        if (tint.enabled() && client.player.getHealth() <= tint.get("health") * 2) {
+            int alpha = (int) (tint.get("strength") * 120);
+            for (int i = 0; i < 12; i++) {
+                int colour = alpha * (12 - i) / 12 << 24 | 0xB01010;
+                int d = i * 3;
+                g.fill(d, d, w - d, d + 3, colour);
+                g.fill(d, h - d - 3, w - d, h - d, colour);
+                g.fill(d, d + 3, d + 3, h - d - 3, colour);
+                g.fill(w - d - 3, d + 3, w - d, h - d - 3, colour);
+            }
+        }
+        if (Modules.CINEMA.enabled()) {
+            int bar = (int) (h * Modules.CINEMA.get("size") / 100);
+            g.fill(0, 0, w, bar, 0xFF000000);
+            g.fill(0, h - bar, w, h, 0xFF000000);
         }
     }
 
