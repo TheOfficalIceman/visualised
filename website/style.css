@@ -155,3 +155,6 @@ img[data-cube], img[data-item] { image-rendering: pixelated; }
 .land, .plain::before { background-size: 80px; }
 footer p { margin: 4px auto 0; max-width: 80ch; font-size: 11px; }
 @media (prefers-reduced-motion: reduce) { .feature img { transition: none; } }
+
+/* Real brick textures are busy; dim them behind text. */
+.land { background-image: linear-gradient(#10131299, #10131299), var(--stone, url(assets/deepslate.png)); background-size: auto, 80px; }
