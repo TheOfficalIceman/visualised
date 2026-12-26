@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "com.topplugins.visualisedpvp.test.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["LoadTimeoutMixin"],
-  "injectors": { "defaultRequire": 1 }
-}
