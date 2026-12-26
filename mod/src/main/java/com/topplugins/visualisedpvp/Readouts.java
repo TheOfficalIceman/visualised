@@ -230,6 +230,27 @@ final class Readouts {
                 .map(at -> "Died at " + at.pos().getX() + " " + at.pos().getY() + " " + at.pos().getZ()).orElse(null);
     }
 
+    static String wear(Minecraft c, String label, EquipmentSlot slot) {
+        ItemStack stack = c.player.getItemBySlot(slot);
+        return stack.isDamageableItem() ? label + " " + (stack.getMaxDamage() - stack.getDamageValue()) : null;
+    }
+
+    static String charge(Minecraft c) {
+        return "Swing " + Math.round(c.player.getAttackStrengthScale(0) * 100) + "%";
+    }
+
+    static String vertical(Minecraft c) {
+        return format("%+.2f b/s up", (c.player.getY() - c.player.yo) * 20);
+    }
+
+    static String nightfall(Minecraft c) {
+        if (c.level.dimension() != Level.OVERWORLD) return null;
+        long time = c.level.getDayTime() % 24000;
+        boolean day = time < 13000;
+        long seconds = ((day ? 13000 : 24000) - time) / 20;
+        return format("%s in %d:%02d", day ? "Night" : "Day", seconds / 60, seconds % 60);
+    }
+
     static String experience(Minecraft c) {
         return "Level " + c.player.experienceLevel + " (" + (int) (c.player.experienceProgress * 100) + "%)";
     }

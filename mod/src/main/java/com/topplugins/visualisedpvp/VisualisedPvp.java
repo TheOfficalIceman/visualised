@@ -95,8 +95,11 @@ public final class VisualisedPvp implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof TitleScreen) {
-                ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) ->
-                        graphics.drawString(client.font, CREDIT, 2, height - 20, 0xFFFFC46B, true));
+                ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) -> {
+                    Draw.logo(graphics, 4, 4, 24);
+                    Draw.text(graphics, client.font, "Visualised PvP", 32, 7, Draw.TEXT, true);
+                    Draw.text(graphics, client.font, CREDIT, 32, 18, Draw.ACCENT, true);
+                });
             }
         });
     }

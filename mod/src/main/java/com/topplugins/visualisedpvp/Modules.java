@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
 
 /** Every module the client has. */
@@ -71,7 +72,7 @@ public final class Modules {
     private static Module info(String id, String name, String category, String description,
             Function<Minecraft, String> reader) {
         int i = slot++;
-        Module m = add(id, name, category, description).hud(100 + i / 10 * 80 % 400, 60 + i % 10 * 16);
+        Module m = add(id, name, category, description).hud(100 + i / 10 % 5 * 80, 60 + i % 10 * 16);
         m.reader = reader;
         return m;
     }
@@ -133,6 +134,24 @@ public final class Modules {
         info("lookat", "Looking At", "World", "Name of the block or mob", Readouts::lookingAt);
         info("held", "Held Item Name", "World", "What is in your hand", Readouts::held);
         info("death", "Last Death", "World", "Where you last died", Readouts::lastDeath);
+        info("helmet", "Helmet Durability", "PvP", "Uses left on your helmet", c -> Readouts.wear(c, "Helmet", EquipmentSlot.HEAD));
+        info("chestplate", "Chestplate Durability", "PvP", "Uses left on your chestplate", c -> Readouts.wear(c, "Chest", EquipmentSlot.CHEST));
+        info("leggings", "Leggings Durability", "PvP", "Uses left on your leggings", c -> Readouts.wear(c, "Legs", EquipmentSlot.LEGS));
+        info("boots", "Boots Durability", "PvP", "Uses left on your boots", c -> Readouts.wear(c, "Boots", EquipmentSlot.FEET));
+        info("offhandwear", "Offhand Durability", "PvP", "Uses left in your offhand", c -> Readouts.wear(c, "Offhand", EquipmentSlot.OFFHAND));
+        info("charge", "Attack Charge", "PvP", "How ready your swing is", Readouts::charge);
+        info("vertical", "Vertical Speed", "World", "Blocks per second up or down", Readouts::vertical);
+        info("nightfall", "Night Timer", "World", "Time until night or day", Readouts::nightfall);
+        info("maces", "Mace Counter", "PvP", "Maces carried", c -> Readouts.count(c, "Maces", Items.MACE));
+        info("tridents", "Trident Counter", "PvP", "Tridents carried", c -> Readouts.count(c, "Tridents", Items.TRIDENT));
+        info("enderchests", "Ender Chests", "PvP", "Ender chests carried", c -> Readouts.count(c, "Echests", Items.ENDER_CHEST));
+        info("milk", "Milk Buckets", "PvP", "Milk buckets carried", c -> Readouts.count(c, "Milk", Items.MILK_BUCKET));
+        info("elytras", "Elytra Counter", "World", "Elytra carried", c -> Readouts.count(c, "Elytra", Items.ELYTRA));
+        info("torches", "Torch Counter", "World", "Torches carried", c -> Readouts.count(c, "Torches", Items.TORCH, Items.SOUL_TORCH));
+        info("diamonds", "Diamond Counter", "World", "Diamonds carried", c -> Readouts.count(c, "Diamonds", Items.DIAMOND));
+        info("emeralds", "Emerald Counter", "World", "Emeralds carried", c -> Readouts.count(c, "Emeralds", Items.EMERALD));
+        info("netherite", "Netherite Ingots", "World", "Netherite ingots carried", c -> Readouts.count(c, "Netherite", Items.NETHERITE_INGOT));
+        info("breezerods", "Breeze Rods", "World", "Breeze rods carried", c -> Readouts.count(c, "Rods", Items.BREEZE_ROD));
         info("xp", "Experience", "World", "Level and progress", Readouts::experience);
     }
 
@@ -161,12 +180,13 @@ public final class Modules {
     public static final Module COPY_COORDS = add("copycoords", "Copy Coordinates", "Utility", "Bind a key in Controls").on();
 
     public static final Module THEME = add("theme", "Menu Style", "Utility", "Theme and layout of this menu").on()
-            .choice("accent", "Theme", "Copper", "Ominous", "Patina", "Diamond", "Gold", "Redstone")
+            .choice("accent", "Theme", "Night", "Amethyst", "Emerald", "Gold", "Rose", "Mono")
             .slider("columns", "Columns", 2, 1, 3, 1)
             .slider("width", "Menu width", 430, 360, 560, 10)
             .slider("height", "Menu height", 250, 200, 340, 10)
             .slider("opacity", "Panel opacity", .96, .4, 1, .02)
-            .slider("corners", "Roundness", 7, 0, 10, 1)
+            .slider("corners", "Roundness", 8, 0, 12, 1)
+            .toggle("smoothfont", "Smooth font", true)
             .toggle("descriptions", "Card descriptions", true);
 
     public static final Module HEALTH_TINT = add("healthtint", "Low Health Tint", "PvP", "Red edges when health is low")

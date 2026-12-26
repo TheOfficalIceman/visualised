@@ -76,16 +76,16 @@ final class Hud {
     private static void box(GuiGraphics g, Module m, int x, int y, int w, int h) {
         if (m.flag("background")) {
             int alpha = (int) (m.get("opacity") * 255);
-            Draw.round(g, x, y, w, h, alpha << 24 | 0x101312);
+            Draw.round(g, x, y, w, h, alpha << 24 | 0x0F131C);
         }
         int frame = m.pick("frame");
         if (frame == 1) {
-            g.fill(x, y, x + w, y + 1, Draw.LAMP);
-            g.fill(x, y + h - 1, x + w, y + h, Draw.LAMP);
-            g.fill(x, y + 1, x + 1, y + h - 1, Draw.LAMP);
-            g.fill(x + w - 1, y + 1, x + w, y + h - 1, Draw.LAMP);
+            g.fill(x, y, x + w, y + 1, Draw.ACCENT);
+            g.fill(x, y + h - 1, x + w, y + h, Draw.ACCENT);
+            g.fill(x, y + 1, x + 1, y + h - 1, Draw.ACCENT);
+            g.fill(x + w - 1, y + 1, x + w, y + h - 1, Draw.ACCENT);
         } else if (frame == 2) {
-            g.fill(x, y, x + 2, y + h, Draw.LAMP);
+            g.fill(x, y, x + 2, y + h, Draw.ACCENT);
         }
     }
 
@@ -94,12 +94,12 @@ final class Hud {
         if (m.flag("brackets")) lines = lines.stream().map(line -> "[" + line + "]").toList();
         int pad = (int) m.get("padding");
         int w = 0;
-        for (String line : lines) w = Math.max(w, client.font.width(line));
+        for (String line : lines) w = Math.max(w, Draw.width(client.font, line));
         w += pad * 2;
         int h = lines.size() * 10 + pad;
         box(g, m, 0, 0, w, h);
         for (int i = 0; i < lines.size(); i++) {
-            g.drawString(client.font, lines.get(i), pad, pad / 2 + 1 + i * 10, colour, m.flag("shadow"));
+            Draw.text(g, client.font, lines.get(i), pad, pad / 2 + 1 + i * 10, colour, m.flag("shadow"));
         }
         return new int[] {w, h};
     }
@@ -187,9 +187,9 @@ final class Hud {
     private static void key(GuiGraphics g, Minecraft client, Module m, String label, boolean down,
             int x, int y, int w, int colour) {
         int alpha = (int) (m.get("opacity") * 255);
-        Draw.round(g, x, y, w, 18, down ? m.argb("pressed") : alpha << 24 | 0x101312);
-        g.drawString(client.font, label, x + (w - client.font.width(label)) / 2, y + 5,
-                down ? 0xFF101312 : colour, false);
+        Draw.round(g, x, y, w, 18, down ? m.argb("pressed") : alpha << 24 | 0x0F131C);
+        Draw.text(g, client.font, label, x + (w - Draw.width(client.font, label)) / 2, y + 5,
+                down ? 0xFF0F131C : colour, false);
     }
 
     private static int[] keys(GuiGraphics g, Minecraft client, Module m, int colour) {
@@ -218,7 +218,7 @@ final class Hud {
             g.renderItem(stack, 3, 2 + i * 18);
             if (stack.isDamageableItem()) {
                 int left = stack.getMaxDamage() - stack.getDamageValue();
-                g.drawString(client.font, String.valueOf(left), 23, 6 + i * 18, colour, true);
+                Draw.text(g, client.font, String.valueOf(left), 23, 6 + i * 18, colour, true);
             }
         }
         return new int[] {52, 74};
@@ -231,10 +231,10 @@ final class Hud {
         for (int i = 0; i < names.length; i++) {
             float offset = Mth.wrapDegrees(i * 45 - yaw);
             if (Math.abs(offset) > 80) continue;
-            int x = 65 + Math.round(offset * .7f) - client.font.width(names[i]) / 2;
-            g.drawString(client.font, names[i], x, 4, colour, true);
+            int x = 65 + Math.round(offset * .7f) - Draw.width(client.font, names[i]) / 2;
+            Draw.text(g, client.font, names[i], x, 4, colour, true);
         }
-        g.fill(65, 13, 66, 16, Draw.LAMP);
+        g.fill(65, 13, 66, 16, Draw.ACCENT);
         return new int[] {130, 16};
     }
 
@@ -257,10 +257,10 @@ final class Hud {
             stack = new ItemStack(Items.TOTEM_OF_UNDYING);
         }
         String text = String.valueOf(Math.max(1, count(client.player, stack.getItem())));
-        int w = 24 + client.font.width(text) + 4;
+        int w = 24 + Draw.width(client.font, text) + 4;
         box(g, m, 0, 0, w, 20);
         g.renderItem(stack, 3, 2);
-        g.drawString(client.font, text, 24, 6, colour, true);
+        Draw.text(g, client.font, text, 24, 6, colour, true);
         return new int[] {w, 20};
     }
 

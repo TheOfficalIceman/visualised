@@ -30,10 +30,12 @@ public final class HudEditorScreen extends Screen {
             int[] size = Hud.draw(g, minecraft, m, true);
             sizes.put(m, size);
             boolean hover = m == dragged || Draw.inside(mouseX, mouseY, s.x, s.y, size[0], size[1]);
-            outline(g, s.x - 1, s.y - 1, size[0] + 2, size[1] + 2, hover ? Draw.LAMP : 0x60929BAA);
+            outline(g, s.x - 1, s.y - 1, size[0] + 2, size[1] + 2, hover ? Draw.ACCENT : 0x60929BAA);
         }
         String help = "Drag to move, scroll to resize, Esc to finish";
-        g.drawString(font, help, (width - font.width(help)) / 2, height - 52, Draw.TEXT, true);
+        int w = Draw.width(font, help);
+        Draw.rounded(g, (width - w) / 2 - 10, height - 58, w + 20, 20, 10, 0xE00F131C);
+        Draw.text(g, font, help, (width - w) / 2, height - 52, Draw.TEXT, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
