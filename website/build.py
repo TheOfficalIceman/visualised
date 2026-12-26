@@ -124,7 +124,7 @@ ImmediatelyFast and Entity Culling from Modrinth when a 1.21.11 Fabric version e
 PAGES["screenshots"] = f'<h1>Screenshots</h1><div class="gallery">{"".join(shot(*x) for x in SHOTS)}</div>'
 
 PAGES["changelog"] = """<article class="book"><h1>Changelog</h1><h2>Latest update</h2><p class="version">v0.3.0</p>
-<ul><li>45 new modules: PvP counters, world info, compass, inventory view</li><li>Hit particles, hit sound and totem pop sound</li><li>Options to hide overlays, boss bars and scoreboard</li><li>Full landing page with module search</li></ul><hr><h2>Previous updates</h2><p class="version">v0.2.0</p>
+<ul><li>New trial chamber look for the website, launcher and mod menu</li><li>45 new modules: PvP counters, world info, compass, inventory view</li><li>Hit particles, hit sound and totem pop sound</li><li>Options to hide overlays, boss bars and scoreboard</li><li>Full landing page with module search</li></ul><hr><h2>Previous updates</h2><p class="version">v0.2.0</p>
 <ul><li>New mod menu, HUD editor and profiles</li><li>Redesigned launcher</li><li>Live 3D website</li></ul><p class="version">v0.1.0</p>
 <ul><li>Mod: Right Shift menu, movable HUD, hide fire overlay</li><li>Launcher: Modrinth installs, mod manager, settings presets, world backups</li>
 <li>Website: first version</li></ul><hr><a class="button enter" href="index.html">Back</a></article>"""
