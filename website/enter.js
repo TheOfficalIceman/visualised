@@ -12,3 +12,10 @@ for (const link of document.querySelectorAll('a.enter')) {
   });
 }
 window.addEventListener('pageshow', () => document.body.classList.remove('leaving', 'flying'));
+
+// Number keys pick a hotbar slot, as in the game.
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
+  const slot = document.querySelector(`.hotbar a[data-key="${e.key}"]`);
+  if (slot && !slot.hasAttribute('aria-current')) slot.click();
+});

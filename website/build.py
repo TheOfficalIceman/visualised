@@ -14,6 +14,15 @@ LOGO = ('<svg class="v" viewBox="0 0 100 80" aria-hidden="true"><path fill="#36C
         '<path fill="#548BFF" d="M68 4h30L48 76l4-22z"/></svg>')
 
 
+HOTBAR = {"index": "grass", "features": "bulb", "download": "copper", "changelog": "log", "about": "patina", "discord": "soul"}
+
+
+def hotbar(current):
+    slots = "".join(f'<a href="{s}.html" data-key="{i}"{" aria-current=page" if s == current else ""}>'
+                    f'<img src="assets/ic_{HOTBAR[s]}.png" alt=""><span>{t}</span></a>' for i, (s, t) in enumerate(NAV, 1))
+    return f'<nav class="hotbar" aria-label="Pages">{slots}</nav>'
+
+
 def button(href, text):
     return f'<a class="button" href="{href}">{text}</a>'
 
@@ -46,6 +55,18 @@ def shot(file, caption):
     return f'<figure><a href="assets/shots/{file}"><img src="assets/shots/{file}" alt="{caption}" loading="lazy"></a><figcaption>{caption}</figcaption></figure>'
 
 
+def hud_demo():
+    items = [("fps", "FPS", "<b></b> FPS", 2, 4, True), ("coords", "Coordinates", "XYZ 128 64 -302", 2, 16, True),
+             ("keys", "Keystrokes", '<i data-code="KeyW">W</i><i data-code="KeyA">A</i><i data-code="KeyS">S</i><i data-code="KeyD">D</i><i data-code="Space">Space</i>', 2, 55, True),
+             ("compass", "Compass", "W · NW · N · NE · E", 36, 3, False), ("totems", "Totem counter", "Totems 4", 80, 70, False),
+             ("cross", "Crosshair", "+", 49, 45, False)]
+    bulbs = "".join(f'<button type="button" class="switch" data-for="{k}" aria-pressed="{str(on).lower()}"><i></i>{name}</button>'
+                    for k, name, _, _, _, on in items)
+    boxes = "".join(f'<div class="hud hud-{k}" data-hud="{k}" style="left:{x}%;top:{y}%"{"" if on else " hidden"}>{body}</div>'
+                    for k, _, body, x, y, on in items)
+    return f'<div class="demo plate"><div class="screen">{boxes}</div><div class="switches">{bulbs}</div></div>'
+
+
 SHOTS = [("menu.png", "The Right Shift menu, captured in game"), ("settings.png", "Settings for one module, captured in game"),
          ("item-size.png", "Item size sliders, captured in game"), ("launcher.png", "Launcher home, shown with demo data")]
 
@@ -55,10 +76,10 @@ PAGES["index"] = f"""<section class="hero"><div class="title"><h1>Visualised PvP
 <a class="sign enter" href="changelog.html"><span class="board"><b>Changelog</b><small>What's new</small></span></a></div>
 <a class="scroll" href="#more">Explore &#8964;</a></section>
 <div class="land" id="more">
-<section class="band dirt"><div class="wrap"><ul class="stats">
-<li><b>{len(MODULES)}</b><small>modules</small></li><li><b>1.21.11</b><small>Fabric</small></li>
-<li><b>Win + Mac</b><small>launcher</small></li><li><b>0</b><small>cheats or ESP</small></li></ul></div></section>
-<section class="band stone"><div class="wrap"><h2>Built for your fight</h2><div class="features">
+<section class="band"><div class="wrap"><h2>Light up your HUD</h2>
+<p class="lead">Flip a copper bulb, then drag what appears. Your keyboard drives the keystrokes. This is a preview in your browser with sample values.</p>
+{hud_demo()}</div></section>
+<section class="band"><div class="wrap"><h2>What is in the chamber</h2><div class="shelf">
 {feature("bulb", "HUD editor", "Drag, resize and recolour every HUD module, with centre snapping.")}
 {feature("red", "PvP counters", "Totems, pearls, crystals, pops, combo, cooldowns and low warnings.")}
 {feature("soul", "Clean screen", "Low fire, low shield, small items, no hurt shake and hidden overlays.")}
@@ -66,10 +87,11 @@ PAGES["index"] = f"""<section class="hero"><div class="title"><h1>Visualised PvP
 {feature("copper", "Your profiles", "Keep a different setup for each way you play.")}
 {feature("patina", "Launcher", "Modrinth installs, mod switches, video presets with undo and world backups.")}
 </div></div></section>
-<section class="band dirt"><div class="wrap"><h2>Every module</h2>{module_browser()}</div></section>
-<section class="band stone"><div class="wrap"><h2>See it</h2><div class="gallery">{"".join(shot(*x) for x in SHOTS)}</div></div></section>
-<section class="band dirt"><div class="wrap center"><h2>Ready?</h2><p>The download page shows the builds that have been published.</p>
-<p><a class="mc enter" href="download.html">Open the Trial Chamber</a> <a class="mc" href="{DISCORD}">Join our Discord</a></p></div></section></div>"""
+<section class="band"><div class="wrap"><h2>All {len(MODULES)} modules</h2>{module_browser()}</div></section>
+<section class="band"><div class="wrap"><h2>Screens</h2><div class="gallery">{"".join(shot(*x) for x in SHOTS)}</div></div></section>
+<section class="band"><div class="wrap center"><h2>Open a vault</h2><p class="lead">The download page shows the builds that have been published.</p>
+<p><a class="mc enter" href="download.html">Go to the Trial Chamber</a> <a class="mc" href="{DISCORD}">Join our Discord</a></p></div></section></div>
+<script src="hud.js"></script>"""
 
 PAGES["download"] = f"""<section class="stage"><h1>Trial Chamber</h1><p>Choose your vault.</p>
 <div class="vaults">
@@ -129,20 +151,19 @@ PAGES["discord"] = f"""<h1>Join our Discord</h1><p>Help, updates and feedback fo
 PAGES["privacy"] = """<h1>Privacy policy</h1>
 <p>The mod and launcher have no analytics, accounts or advertising. Settings stay on your computer.</p>
 <p>The launcher contacts Modrinth when you search or install. The download page contacts GitHub to list releases,
-and pages load a font from Google Fonts. Those services, and the company hosting this site,
+Those services, and the company hosting this site,
 receive your IP address under their own policies.</p>"""
 
 for slug, body in PAGES.items():
-    links = "".join(f'<a href="{s}.html"{" aria-current=page" if s == slug else ""}>{t}</a>' for s, t in NAV)
     more = " · ".join(f'<a href="{s}.html">{t}</a>' for s, t in MORE)
     title = dict(NAV + MORE)[slug]
     (HERE / f"{slug}.html").write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Visualised PvP</title>
 <meta name="description" content="Visualised PvP: Fabric mod and desktop launcher for Minecraft Java 1.21.11.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<link rel="preload" href="assets/chamber.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css"></head>
-<body class="{SCENES.get(slug, "plain")}">{"" if slug == "index" else f'<header><a class="logo" href="index.html">{LOGO} Visualised PvP</a><nav>{links}</nav></header>'}
+<body class="{SCENES.get(slug, "plain")}">{"" if slug == "index" else f'<header><a class="logo" href="index.html">{LOGO} Visualised PvP</a></header>'}
 <main>{body}</main>
-<footer>By TopPlugins - CryVux · {more}</footer><script src="enter.js"></script>{WORLD if slug in SCENES else ""}</body></html>
+<footer>By TopPlugins - CryVux · {more}</footer>{hotbar(slug)}<script src="enter.js"></script>{WORLD if slug in SCENES else ""}</body></html>
 """)

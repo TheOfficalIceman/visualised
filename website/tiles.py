@@ -31,8 +31,6 @@ def icon(name, block):
     out.save(OUT / name)
 
 
-tile(face("dirt"), "dirt.png", .42)
 tile(face("tuffd"), "deepslate.png", .5)
-tile(face("grass"), "grass_edge.png")
 for block in ("grass", "bulb", "soul", "copper", "patina", "grate", "log", "leaf", "tuff", "stone", "water", "red", "yellow", "snow"):
     icon(f"ic_{block}.png", block)

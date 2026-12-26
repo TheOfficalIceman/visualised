@@ -35,7 +35,7 @@ public final class Modules {
     public static final Module GAPPLES = text("gapples", "Gapple Counter", "Golden apples of both kinds", 180);
     public static final Module DURABILITY = text("durability", "Held Durability", "Uses left on your held item", 196);
     public static final Module KEYS = add("keystrokes", "Keystrokes", "HUD", "WASD, jump and mouse buttons")
-            .hud(4, 214).on().color("pressed", "Pressed colour", 0xFF36C5CE);
+            .hud(4, 214).on().color("pressed", "Pressed colour", 0xFFFFC46B);
     public static final Module ARMOR = add("armor", "Armor Status", "HUD", "Armor and durability").hud(100, 4).on();
     public static final Module POTIONS = add("potions", "Potion Effects", "HUD", "Effects and time left").hud(200, 4).on();
     public static final Module COOLDOWNS = add("cooldowns", "Cooldowns", "HUD", "Pearl and golden apple cooldowns").hud(100, 100).on();
@@ -44,7 +44,7 @@ public final class Modules {
             .slider("totems", "Totems (0 is off)", 0, 0, 10, 1);
 
     public static final Module CROSSHAIR = add("crosshair", "Custom Crosshair", "Visuals", "Your own crosshair")
-            .color("color", "Colour", 0xFF36C5CE).slider("length", "Length", 4, 0, 12, 1)
+            .color("color", "Colour", 0xFFFFC46B).slider("length", "Length", 4, 0, 12, 1)
             .slider("gap", "Gap", 2, 0, 8, 1).slider("thickness", "Thickness", 1, 1, 4, 1).toggle("dot", "Centre dot", false);
     public static final Module FIRE = add("fire", "Fire", "Visuals", "Lower or hide the fire overlay")
             .slider("lower", "Lower by", .3, 0, .6, .02).toggle("hide", "Hide completely", false);

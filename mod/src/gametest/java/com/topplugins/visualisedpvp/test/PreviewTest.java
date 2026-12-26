@@ -1,5 +1,6 @@
 package com.topplugins.visualisedpvp.test;
 
+import com.topplugins.visualisedpvp.HudEditorScreen;
 import com.topplugins.visualisedpvp.MenuScreen;
 import com.topplugins.visualisedpvp.Modules;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -30,6 +31,9 @@ public class PreviewTest implements FabricClientGameTest {
         context.setScreen(() -> new MenuScreen().show(Modules.ITEMS));
         context.waitTicks(10);
         context.takeScreenshot("4-item-size");
+        context.setScreen(HudEditorScreen::new);
+        context.waitTicks(10);
+        context.takeScreenshot("5-hud-editor");
         context.setScreen(TitleScreen::new);
     }
 }

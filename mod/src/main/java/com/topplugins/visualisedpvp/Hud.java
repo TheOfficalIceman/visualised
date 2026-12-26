@@ -52,7 +52,7 @@ final class Hud {
     private static void box(GuiGraphics g, Module m, int x, int y, int w, int h) {
         if (!m.flag("background")) return;
         int alpha = (int) (m.get("opacity") * 255);
-        Draw.round(g, x, y, w, h, alpha << 24 | 0x111318);
+        Draw.round(g, x, y, w, h, alpha << 24 | 0x101312);
     }
 
     private static int[] lines(GuiGraphics g, Minecraft client, Module m, List<String> lines, int colour) {
@@ -149,9 +149,9 @@ final class Hud {
     private static void key(GuiGraphics g, Minecraft client, Module m, String label, boolean down,
             int x, int y, int w, int colour) {
         int alpha = (int) (m.get("opacity") * 255);
-        Draw.round(g, x, y, w, 18, down ? m.argb("pressed") : alpha << 24 | 0x111318);
+        Draw.round(g, x, y, w, 18, down ? m.argb("pressed") : alpha << 24 | 0x101312);
         g.drawString(client.font, label, x + (w - client.font.width(label)) / 2, y + 5,
-                down ? 0xFF111318 : colour, false);
+                down ? 0xFF101312 : colour, false);
     }
 
     private static int[] keys(GuiGraphics g, Minecraft client, Module m, int colour) {
@@ -196,7 +196,7 @@ final class Hud {
             int x = 65 + Math.round(offset * .7f) - client.font.width(names[i]) / 2;
             g.drawString(client.font, names[i], x, 4, colour, true);
         }
-        g.fill(65, 13, 66, 16, Draw.CYAN);
+        g.fill(65, 13, 66, 16, Draw.LAMP);
         return new int[] {130, 16};
     }
 

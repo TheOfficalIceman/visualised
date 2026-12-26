@@ -50,16 +50,19 @@ const PRESET_TEXT = {
 const pages = {
   async Home(out) {
     const i = await window.api.info();
+    const vault = button('', async () => {
+      for (const slug of ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling']) {
+        say(`Installing ${slug}...`);
+        await window.api.install(slug, 'mod');
+      }
+      say('Performance pack is installed');
+      show('Home');
+    });
+    vault.className = 'vault';
+    vault.append(el('img', { src: 'vault.png', alt: '' }), el('span', { textContent: 'Install performance pack' }));
     out.append(
-      div('hero', el('h2', { textContent: 'Visualised PvP' }), el('p', { textContent: 'Minecraft 1.21.11 · Fabric. Start the game from the official Minecraft Launcher.' }),
-        primary('Install performance pack', async () => {
-          for (const slug of ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling']) {
-            say(`Installing ${slug}...`);
-            await window.api.install(slug, 'mod');
-          }
-          say('Performance pack is installed');
-          show('Home');
-        })),
+      div('home', div('', el('h2', { textContent: 'Ready your loadout' }),
+        el('p', { textContent: 'Open the vault to add the 1.21.11 performance mods. Start the game from the official Minecraft Launcher.' })), vault),
       div('stats', stat('Installed mods', String(i.mods)), stat('Processor', i.cpu), stat('Threads', String(i.cores)),
         stat('Memory', `${i.ramGb} GB`), stat('System', i.system)),
       el('h3', { textContent: 'Game folder' }),
@@ -132,25 +135,13 @@ const pages = {
     if (!list.length) out.append(sub('No worlds in this game folder yet.'));
   },
   async Discord(out) {
-    out.append(div('hero', el('h2', { textContent: 'Join our Discord' }), el('p', { textContent: 'Help, updates and feedback for Visualised PvP.' }),
+    out.append(div('invite', el('h2', { textContent: 'Join our Discord' }), el('p', { textContent: 'Help, updates and feedback for Visualised PvP.' }),
       primary('Join Our Discord', () => window.api.discord())));
   },
 };
 
-const ICONS = {
-  Home: 'M3 11l9-8 9 8M5 10v10h14V10', Browse: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
-  Mods: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', Performance: 'M13 3L5 14h6l-1 7 8-11h-6z',
-  Worlds: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', Discord: 'M4 5h16v11H9l-5 4z',
-};
-function icon(name) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', ICONS[name]);
-  svg.append(path);
-  return svg;
-}
+// Hotbar slot pictures.
+const ICONS = { Home: 'grass', Browse: 'bulb', Mods: 'copper', Performance: 'red', Worlds: 'log', Discord: 'soul' };
 
 async function show(name) {
   [...document.getElementById('tabs').children].forEach((b) => b.classList.toggle('active', b.dataset.page === name));
@@ -160,9 +151,16 @@ async function show(name) {
   try { await pages[name](out); } catch (e) { say(e.message); }
 }
 document.getElementById('tabs').append(...Object.keys(pages).map((n) => {
-  const b = el('button', { type: 'button' }, icon(n), n);
+  const b = el('button', { type: 'button', title: `Press ${Object.keys(pages).indexOf(n) + 1}` },
+    el('img', { src: `ic_${ICONS[n]}.png`, alt: '' }), el('span', { textContent: n }));
   b.dataset.page = n;
   b.onclick = () => show(n);
   return b;
 }));
+// Number keys pick a slot, as in the game.
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  const slot = document.getElementById('tabs').children[Number(e.key) - 1];
+  if (slot) slot.click();
+});
 show('Home');
