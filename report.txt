@@ -1,0 +1,8 @@
+desk index: 84 of 84 pictures use game textures
+Failed to load resource: the server responded with a status of 403 ()
+desk download: 8 of 8 pictures use game textures
+desk features: 77 of 77 pictures use game textures
+phone index: 84 of 84 pictures use game textures
+Failed to load resource: the server responded with a status of 403 ()
+phone download: 8 of 8 pictures use game textures
+phone features: 77 of 77 pictures use game textures
