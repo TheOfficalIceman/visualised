@@ -1,4 +1,6 @@
 """Writes the website pages. Run: python3 build.py"""
+import html
+import re
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -19,10 +21,55 @@ def button(href, text):
 PAGES = {}
 WORLD = '<script src="world3d.js"></script>'
 
-PAGES["index"] = """<div class="title"><h1>Visualised PvP</h1><p>Your PvP experience, your way.</p></div>
+# The module list is read from the mod's source, so the site cannot advertise a module that does not exist.
+SOURCE = (HERE.parent / "mod/src/main/java/com/topplugins/visualisedpvp/Modules.java").read_text()
+MODULES = [(n, c, d) for n, c, d in re.findall(r'\b(?:add|info)\("[a-z]+", "([^"]+)", "([^"]+)", "([^"]+)"', SOURCE)]
+MODULES += [(n, "HUD", d) for n, d in re.findall(r'\btext\("[a-z]+", "([^"]+)", "([^"]+)"', SOURCE)]
+CATEGORIES = ["All", "HUD", "PvP", "World", "Visuals", "Items", "Utility"]
+BLOCKS = {"HUD": "bulb", "PvP": "red", "World": "grass", "Visuals": "soul", "Items": "copper", "Utility": "patina"}
+
+
+def module_browser():
+    chips = "".join(f'<button type="button" data-cat="{c}" aria-pressed="{str(c == "All").lower()}">{c}</button>'
+                    for c in CATEGORIES)
+    cards = "".join(f'<li data-cat="{c}"><img src="assets/ic_{BLOCKS[c]}.png" alt="" loading="lazy">'
+                    f'<div><b>{html.escape(n)}</b><small>{html.escape(d)}</small></div></li>' for n, c, d in sorted(MODULES))
+    return f'''<div class="browser"><div class="chips">{chips}<input type="search" aria-label="Search modules" placeholder="Search {len(MODULES)} modules"></div>
+<ul class="modules">{cards}</ul><p class="none" hidden>No module matches.</p></div><script src="modules.js"></script>'''
+
+
+def feature(icon, title, text):
+    return f'<article class="feature"><img src="assets/ic_{icon}.png" alt="" loading="lazy"><h3>{title}</h3><p>{text}</p></article>'
+
+
+def shot(file, caption):
+    return f'<figure><a href="assets/shots/{file}"><img src="assets/shots/{file}" alt="{caption}" loading="lazy"></a><figcaption>{caption}</figcaption></figure>'
+
+
+SHOTS = [("menu.png", "The Right Shift menu, captured in game"), ("settings.png", "Settings for one module, captured in game"),
+         ("item-size.png", "Item size sliders, captured in game"), ("launcher.png", "Launcher home, shown with demo data")]
+
+PAGES["index"] = f"""<section class="hero"><div class="title"><h1>Visualised PvP</h1><p>Your PvP experience, your way.</p></div>
 <div class="signs">
 <a class="sign enter" href="download.html"><span class="board"><b>Download</b><small>Mod and launcher</small></span></a>
-<a class="sign enter" href="changelog.html"><span class="board"><b>Changelog</b><small>What's new</small></span></a></div>"""
+<a class="sign enter" href="changelog.html"><span class="board"><b>Changelog</b><small>What's new</small></span></a></div>
+<a class="scroll" href="#more">Explore &#8964;</a></section>
+<div class="land" id="more">
+<section class="band dirt"><div class="wrap"><ul class="stats">
+<li><b>{len(MODULES)}</b><small>modules</small></li><li><b>1.21.11</b><small>Fabric</small></li>
+<li><b>Win + Mac</b><small>launcher</small></li><li><b>0</b><small>cheats or ESP</small></li></ul></div></section>
+<section class="band stone"><div class="wrap"><h2>Built for your fight</h2><div class="features">
+{feature("bulb", "HUD editor", "Drag, resize and recolour every HUD module, with centre snapping.")}
+{feature("red", "PvP counters", "Totems, pearls, crystals, pops, combo, cooldowns and low warnings.")}
+{feature("soul", "Clean screen", "Low fire, low shield, small items, no hurt shake and hidden overlays.")}
+{feature("grass", "World info", "Coordinates, biome, light, portal spot, compass and last death.")}
+{feature("copper", "Your profiles", "Keep a different setup for each way you play.")}
+{feature("patina", "Launcher", "Modrinth installs, mod switches, video presets with undo and world backups.")}
+</div></div></section>
+<section class="band dirt"><div class="wrap"><h2>Every module</h2>{module_browser()}</div></section>
+<section class="band stone"><div class="wrap"><h2>See it</h2><div class="gallery">{"".join(shot(*x) for x in SHOTS)}</div></div></section>
+<section class="band dirt"><div class="wrap center"><h2>Ready?</h2><p>The download page shows the builds that have been published.</p>
+<p><a class="mc enter" href="download.html">Open the Trial Chamber</a> <a class="mc" href="{DISCORD}">Join our Discord</a></p></div></section></div>"""
 
 PAGES["download"] = f"""<section class="stage"><h1>Trial Chamber</h1><p>Choose your vault.</p>
 <div class="vaults">
@@ -41,8 +88,8 @@ PAGES["download"] = f"""<section class="stage"><h1>Trial Chamber</h1><p>Choose y
 <p>Launcher: Windows 10 or 11 (64-bit), or macOS. Mod: Minecraft Java 1.21.11, Fabric Loader 0.18.1 or newer, Fabric API.</p></section>
 <script src="download.js"></script>"""
 
-PAGES["features"] = """<h1>Features in 0.3.0</h1>
-<h2>Mod</h2><ul><li>Right Shift menu with search, categories, settings and profiles</li><li>HUD editor: drag and resize</li><li>Keystrokes, armor, potions, cooldowns, counters and warnings</li><li>Custom crosshair, low fire, item size, low shield, zoom, toggle sprint</li></ul>
+PAGES["features"] = f"""<h1>Features in 0.3.0</h1>
+<h2>Mod: {len(MODULES)} modules</h2>{module_browser()}
 <h2>Launcher</h2><ul><li>Modrinth search and install: mods, resource packs, shaders</li><li>Mod manager: import, enable, disable</li><li>Settings presets with preview, backup and undo</li><li>World backups</li></ul>
 <h2>Not available yet</h2><p>CurseForge, Microsoft sign-in and launching the game from the launcher.</p>"""
 
@@ -52,10 +99,11 @@ It shows each change first, saves a backup and can undo it. It can also install 
 ImmediatelyFast and Entity Culling from Modrinth when a 1.21.11 Fabric version exists.</p>
 <p>Results depend on your computer, so we do not promise an FPS number.</p>"""
 
-PAGES["screenshots"] = "<h1>Screenshots</h1><p>Screenshots will be added from a released build.</p>"
+PAGES["screenshots"] = f'<h1>Screenshots</h1><div class="gallery">{"".join(shot(*x) for x in SHOTS)}</div>'
 
 PAGES["changelog"] = """<article class="book"><h1>Changelog</h1><h2>Latest update</h2><p class="version">v0.3.0</p>
-<ul><li>New mod menu, HUD editor and profiles</li><li>Many new modules and settings</li><li>Redesigned launcher</li><li>Live 3D website</li></ul><hr><h2>Previous updates</h2><p class="version">v0.1.0</p>
+<ul><li>45 new modules: PvP counters, world info, compass, inventory view</li><li>Hit particles, hit sound and totem pop sound</li><li>Options to hide overlays, boss bars and scoreboard</li><li>Full landing page with module search</li></ul><hr><h2>Previous updates</h2><p class="version">v0.2.0</p>
+<ul><li>New mod menu, HUD editor and profiles</li><li>Redesigned launcher</li><li>Live 3D website</li></ul><p class="version">v0.1.0</p>
 <ul><li>Mod: Right Shift menu, movable HUD, hide fire overlay</li><li>Launcher: Modrinth installs, mod manager, settings presets, world backups</li>
 <li>Website: first version</li></ul><hr><a class="button enter" href="index.html">Back</a></article>"""
 

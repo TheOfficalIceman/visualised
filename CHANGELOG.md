@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.3.0 (not yet released)
-- Mod: 44 new modules (PvP counters, world info, compass, inventory view, hit effects, hide options)
+- Mod: 45 new modules (PvP counters, world info, compass, inventory view, hit effects, hide options)
 - Website: full landing page, module list and screenshots
 
 ## 0.2.0 (not yet released)
