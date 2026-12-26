@@ -22,14 +22,7 @@ jobs:
           LP_NUM_THREADS: '1'   # leave CPU cores for the world, not the software renderer
         run: |
           set -o pipefail
-          # World loading can time out on a slow runner, so allow three attempts.
-          for attempt in 1 2 3; do
-            xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest --no-daemon 2>&1 | tee ../game.log && exit 0
-          done
-          jar=$(find ~/.gradle . -name '*client-gametest-api*.jar' ! -name '*sources*' -print -quit || true)
-          echo "=== $jar"
-          javap -c -p -classpath "$jar" net.fabricmc.fabric.impl.client.gametest.util.ClientGameTestImpl | grep -A60 'waitForWorldLoad(' | tee -a ../game.log || true
-          exit 1
+          xvfb-run -a -s "-screen 0 1280x720x24" gradle runClientGameTest --no-daemon 2>&1 | tee ../game.log
       - name: Publish screenshots and log
         if: always()
         run: |
