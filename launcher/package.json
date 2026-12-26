@@ -1,7 +1,7 @@
 {
   "name": "visualised-pvp-launcher",
   "productName": "Visualised PvP",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Mod, world and settings manager for Visualised PvP. By TopPlugins - CryVux",
   "author": "CryVux",
   "main": "main.js",

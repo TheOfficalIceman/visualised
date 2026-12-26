@@ -7,7 +7,11 @@ function el(tag, props = {}, ...children) {
   node.append(...children);
   return node;
 }
-const say = (text) => { status.textContent = text; };
+const say = (text) => {
+  status.textContent = text;
+  clearTimeout(say.timer);
+  say.timer = setTimeout(() => { status.textContent = ''; }, 6000);
+};
 function button(label, action) {
   const b = el('button', { type: 'button', textContent: label });
   b.onclick = async () => {
@@ -17,96 +21,148 @@ function button(label, action) {
   };
   return b;
 }
-const card = (title, detail, ...actions) =>
-  el('div', { className: 'card' }, el('div', {}, el('div', { textContent: title }), el('small', { textContent: detail })), el('div', {}, ...actions));
-const row = (...children) => el('div', { className: 'row' }, ...children);
+const div = (className, ...children) => el('div', { className }, ...children);
+const tile = (title, url) => url
+  ? el('img', { src: url, alt: '', loading: 'lazy' })
+  : div('tile', title.slice(0, 1).toUpperCase());
+const card = (title, detail, action, icon) => div('card', tile(title, icon),
+  div('info', el('b', { textContent: title }), el('small', { textContent: detail })), ...(action ? [action] : []));
+const stat = (label, value) => div('stat', el('small', { textContent: label }), el('b', { textContent: value, title: value }));
+const row = (...children) => div('row', ...children);
+const sub = (text) => el('p', { className: 'sub', textContent: text });
+const primary = (label, action) => Object.assign(button(label, action), { className: 'primary' });
+
+function installer(project, type, title) {
+  return button('Install', async () => {
+    say(`Installing ${title}...`);
+    const files = await window.api.install(project, type);
+    say(files.length ? `Installed ${files.join(', ')}` : `${title} is already installed`);
+  });
+}
+
+const PRESET_TEXT = {
+  'Maximum FPS': 'Short view distance, minimal particles, no clouds or shadows.',
+  'Balanced': 'Smooth and clear for most computers.',
+  'Potato PC': 'The lightest settings, for weak hardware.',
+  'Visual Quality': 'Long view distance with everything on.',
+};
 
 const pages = {
-  async Dashboard(out) {
+  async Home(out) {
     const i = await window.api.info();
     out.append(
-      card('Minecraft 1.21.11 (Fabric)', `Game folder: ${i.gameDir}`, button('Change', async () => { await window.api.chooseDir(); show('Dashboard'); })),
-      card('Installed mods', String(i.mods)),
-      card('Processor', `${i.cpu}, ${i.cores} threads`),
-      card('Memory', `${i.ramGb} GB`),
-      card('System', i.system),
-      el('p', {}, el('small', { textContent: 'To play, start the Fabric 1.21.11 profile in the official Minecraft Launcher.' })),
+      div('hero', el('h2', { textContent: 'Visualised PvP' }), el('p', { textContent: 'Minecraft 1.21.11 · Fabric. Start the game from the official Minecraft Launcher.' }),
+        primary('Install performance pack', async () => {
+          for (const slug of ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling']) {
+            say(`Installing ${slug}...`);
+            await window.api.install(slug, 'mod');
+          }
+          say('Performance pack is installed');
+          show('Home');
+        })),
+      div('stats', stat('Installed mods', String(i.mods)), stat('Processor', i.cpu), stat('Threads', String(i.cores)),
+        stat('Memory', `${i.ramGb} GB`), stat('System', i.system)),
+      el('h3', { textContent: 'Game folder' }),
+      card(i.gameDir, 'Mods, packs and worlds are read from here.', button('Change', async () => { await window.api.chooseDir(); show('Home'); })),
     );
   },
-  async Modrinth(out) {
-    const input = el('input', { placeholder: 'Search Modrinth' });
+  async Browse(out) {
+    const input = el('input', { placeholder: 'Search mods, packs and shaders' });
     const type = el('select', {}, ...[['mod', 'Mods'], ['resourcepack', 'Resource packs'], ['shader', 'Shaders']]
       .map(([value, textContent]) => el('option', { value, textContent })));
-    const results = el('div');
-    const run = button('Search', async () => {
+    const results = div('grid');
+    const search = async () => {
       const chosen = type.value;
-      say('Searching...');
-      const hits = await window.api.search(input.value, chosen);
-      results.replaceChildren(...hits.map((h) => card(h.title, `${h.author} · ${h.description}`,
-        button('Install', async () => {
-          say(`Installing ${h.title}...`);
-          const files = await window.api.install(h.project_id, chosen);
-          say(files.length ? `Installed ${files.join(', ')}` : 'Already installed');
-        }))));
-      say(hits.length ? 'Results from Modrinth' : 'Nothing found');
-    });
-    input.onkeydown = (e) => { if (e.key === 'Enter') run.click(); };
-    out.append(row(input, type, run), results);
+      results.replaceChildren(el('p', { textContent: 'Loading...' }));
+      try {
+        const hits = await window.api.search(input.value, chosen);
+        results.replaceChildren(...hits.map((h) => card(h.title, `${h.author} · ${h.description}`,
+          installer(h.project_id, chosen, h.title), h.icon_url)));
+        if (!hits.length) results.replaceChildren(el('p', { textContent: 'Nothing found' }));
+      } catch (e) {
+        results.replaceChildren(el('p', { textContent: 'Could not reach Modrinth. Check your connection.' }));
+      }
+    };
+    input.onkeydown = (e) => { if (e.key === 'Enter') search(); };
+    type.onchange = search;
+    out.append(sub('From Modrinth, filtered to 1.21.11.'), row(input, type, primary('Search', search)), results);
+    search();
   },
   async Mods(out) {
     const list = await window.api.listMods();
-    out.append(row(
-      button('Import JAR', async () => { await window.api.importMod(); show('Mods'); }),
+    out.append(sub('Turning a mod off renames it. Nothing is deleted.'), row(
+      primary('Import JAR', async () => { await window.api.importMod(); show('Mods'); }),
       button('Open mods folder', () => window.api.openModsFolder()),
     ));
-    out.append(...list.map((m) => card(`${m.name} ${m.version}`,
-      `${m.enabled ? 'Enabled' : 'Disabled'} · ${m.fabric ? m.description || m.file : 'Not recognised as a Fabric mod'}`,
-      button(m.enabled ? 'Disable' : 'Enable', async () => { await window.api.toggleMod(m.file); show('Mods'); }))));
-    if (!list.length) out.append(el('p', { textContent: 'No mods in this game folder yet.' }));
+    out.append(div('grid', ...list.map((m) => {
+      const toggle = button('', async () => { await window.api.toggleMod(m.file); show('Mods'); });
+      toggle.className = m.enabled ? 'switch on' : 'switch';
+      toggle.setAttribute('aria-label', `${m.enabled ? 'Disable' : 'Enable'} ${m.name}`);
+      toggle.append(el('i'));
+      return card(`${m.name} ${m.version}`, m.fabric ? m.description || m.file : 'Not recognised as a Fabric mod', toggle);
+    })));
+    if (!list.length) out.append(sub('No mods yet. Try Browse.'));
   },
-  async 'FPS Optimizer'(out) {
+  async Performance(out) {
     const i = await window.api.info();
-    const plan = el('div');
-    out.append(el('p', { textContent: 'Close Minecraft first. You see every change before it is applied.' }));
-    out.append(row(...i.presets.map((name) => button(name, async () => {
-      const changes = await window.api.preview(name);
-      plan.replaceChildren(...changes.map((c) => card(c.key, `${c.from} → ${c.to}`)));
-      if (changes.length) plan.append(button(`Apply ${name}`, async () => {
-        await window.api.optimise(name); plan.replaceChildren(); say(`${name} applied. A backup was saved.`);
+    const plan = div('grid');
+    const actions = row();
+    const cards = i.presets.map((name) => {
+      const c = div('card preset', el('b', { textContent: name }), el('small', { className: 'sub', textContent: PRESET_TEXT[name] || '' }));
+      c.append(button('Preview', async () => {
+        const changes = await window.api.preview(name);
+        cards.forEach((x) => x.classList.toggle('chosen', x === c));
+        plan.replaceChildren(...changes.map((x) => stat(x.key, `${x.from} → ${x.to}`)));
+        actions.replaceChildren(...(changes.length ? [primary(`Apply ${name}`, async () => {
+          await window.api.optimise(name); plan.replaceChildren(); actions.replaceChildren(); say(`${name} applied. A backup was saved.`);
+        })] : []));
+        if (!changes.length) say('Settings already match this preset.');
       }));
-      else say('Settings already match this preset.');
-    })), button('Undo last change', async () => { await window.api.undo(); say('Previous settings restored.'); })), plan);
-    out.append(el('h3', { textContent: 'Performance mods' }));
-    for (const slug of ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling']) {
-      out.append(card(slug, 'From Modrinth, with required dependencies', button('Install', async () => {
-        say(`Installing ${slug}...`);
-        const files = await window.api.install(slug, 'mod');
-        say(files.length ? `Installed ${files.join(', ')}` : 'Already installed');
-      })));
-    }
+      return c;
+    });
+    out.append(sub('Close Minecraft first. You see every change before it is applied.'), div('grid', ...cards),
+      el('h3', { textContent: 'Changes' }), actions, plan,
+      row(button('Undo last change', async () => { await window.api.undo(); say('Previous settings restored.'); })));
   },
   async Worlds(out) {
     const list = await window.api.listWorlds();
-    out.append(...list.map((w) => card(w.name, `Last saved ${new Date(w.lastPlayed).toLocaleString()}`,
-      button('Back up', async () => { say('Copying... keep Minecraft closed.'); say(`Saved to ${await window.api.backupWorld(w.name)}`); }))));
-    if (!list.length) out.append(el('p', { textContent: 'No worlds in this game folder yet.' }));
+    out.append(sub('Back up a world before big changes. Keep Minecraft closed while copying.'),
+      div('grid', ...list.map((w) => card(w.name, `Last saved ${new Date(w.lastPlayed).toLocaleString()}`,
+        button('Back up', async () => { say('Copying...'); say(`Saved to ${await window.api.backupWorld(w.name)}`); })))));
+    if (!list.length) out.append(sub('No worlds in this game folder yet.'));
   },
   async Discord(out) {
-    out.append(el('p', { textContent: 'JOIN OUR DISCORD: help, updates and feedback for Visualised PvP.' }),
-      button('Join Our Discord', () => window.api.discord()));
+    out.append(div('hero', el('h2', { textContent: 'Join our Discord' }), el('p', { textContent: 'Help, updates and feedback for Visualised PvP.' }),
+      primary('Join Our Discord', () => window.api.discord())));
   },
 };
 
+const ICONS = {
+  Home: 'M3 11l9-8 9 8M5 10v10h14V10', Browse: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
+  Mods: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', Performance: 'M13 3L5 14h6l-1 7 8-11h-6z',
+  Worlds: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', Discord: 'M4 5h16v11H9l-5 4z',
+};
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
 async function show(name) {
-  say('');
-  for (const b of document.getElementById('tabs').children) b.classList.toggle('active', b.textContent === name);
-  const out = el('div', {}, el('h2', { textContent: name }));
+  [...document.getElementById('tabs').children].forEach((b) => b.classList.toggle('active', b.dataset.page === name));
+  const out = el('div');
+  if (name !== 'Home' && name !== 'Discord') out.append(el('h2', { textContent: name }));
   view.replaceChildren(out);
   try { await pages[name](out); } catch (e) { say(e.message); }
 }
 document.getElementById('tabs').append(...Object.keys(pages).map((n) => {
-  const b = el('button', { type: 'button', textContent: n });
+  const b = el('button', { type: 'button' }, icon(n), n);
+  b.dataset.page = n;
   b.onclick = () => show(n);
   return b;
 }));
-show('Dashboard');
+show('Home');

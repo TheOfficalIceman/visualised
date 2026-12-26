@@ -2,20 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://cdn.modrinth.com">
 <title>Visualised PvP</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav>
-  <h1><b>V</b> Visualised PvP</h1>
+  <h1><svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#36C5CE" d="M2 4h30l20 50-4 22z"/><path fill="#548BFF" d="M68 4h30L48 76l4-22z"/></svg><span>Visualised<small>PvP launcher</small></span></h1>
   <div id="tabs"></div>
-</nav>
-<main>
-  <div id="view"></div>
-  <p id="status" role="status"></p>
   <footer>By TopPlugins - CryVux</footer>
-</main>
+</nav>
+<main><div id="view"></div></main>
+<div id="status" role="status"></div>
 <script src="app.js"></script>
 </body>
 </html>
