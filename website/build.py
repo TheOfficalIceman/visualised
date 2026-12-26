@@ -17,6 +17,7 @@ def button(href, text):
 
 
 PAGES = {}
+WORLD = '<script src="world3d.js"></script>'
 
 PAGES["index"] = """<div class="title"><h1>Visualised PvP</h1><p>Your PvP experience, your way.</p></div>
 <div class="signs">
@@ -95,5 +96,5 @@ for slug, body in PAGES.items():
 <link rel="stylesheet" href="style.css"></head>
 <body class="{SCENES.get(slug, "plain")}">{"" if slug == "index" else f'<header><a class="logo" href="index.html">{LOGO} Visualised PvP</a><nav>{links}</nav></header>'}
 <main>{body}</main>
-<footer>By TopPlugins - CryVux · {more}</footer><script src="enter.js"></script></body></html>
+<footer>By TopPlugins - CryVux · {more}</footer><script src="enter.js"></script>{WORLD if slug in SCENES else ""}</body></html>
 """)

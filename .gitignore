@@ -3,3 +3,4 @@ dist/
 .gradle/
 build/
 run/
+__pycache__/

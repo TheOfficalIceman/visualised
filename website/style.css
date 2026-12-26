@@ -1,7 +1,11 @@
 * { box-sizing: border-box; }
 html { background: #111318; overflow-x: hidden; }
-body { margin: 0; color: #F1F3F7; font: 16px/1.6 system-ui, sans-serif; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; animation: arrive .5s ease-out backwards; transition: transform .45s ease-in, opacity .45s ease-in; }
-body.leaving { transform: scale(1.5); opacity: 0; }
+body { margin: 0; color: #F1F3F7; font: 16px/1.6 system-ui, sans-serif; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; animation: arrive .5s ease-out backwards; transition: opacity .35s ease-in; }
+body.leaving { opacity: 0; }
+body.flying > :not(#gl) { opacity: 0; transition: opacity .3s; }
+body.flying { opacity: 0; transition: opacity .35s ease-in .95s; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; }
+.chamber #gl { filter: brightness(.72); }
 @keyframes arrive { from { opacity: 0; } }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #111318 center / cover no-repeat; }
 .world::before { background-image: url(assets/world.jpg); }
