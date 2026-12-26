@@ -45,7 +45,9 @@ public final class Modules {
 
     public static final Module CROSSHAIR = add("crosshair", "Custom Crosshair", "Visuals", "Your own crosshair")
             .color("color", "Colour", 0xFFFFC46B).slider("length", "Length", 4, 0, 12, 1)
-            .slider("gap", "Gap", 2, 0, 8, 1).slider("thickness", "Thickness", 1, 1, 4, 1).toggle("dot", "Centre dot", false);
+            .slider("gap", "Gap", 2, 0, 8, 1).slider("thickness", "Thickness", 1, 1, 4, 1).toggle("dot", "Centre dot", false)
+            .choice("shape", "Shape", "Cross", "T shape", "Dot", "Box")
+            .toggle("outline", "Black outline", false).toggle("chroma", "Rainbow", false);
     public static final Module FIRE = add("fire", "Fire", "Visuals", "Lower or hide the fire overlay")
             .slider("lower", "Lower by", .3, 0, .6, .02).toggle("hide", "Hide completely", false);
     public static final Module NO_HURT = add("nohurt", "No Hurt Shake", "Visuals", "Stops the camera tilt when hit");
@@ -128,6 +130,15 @@ public final class Modules {
     public static final Module SNEAK = add("sneak", "Toggle Sneak", "Utility", "Stay crouched");
     public static final Module DEATH_MESSAGE = add("deathmessage", "Death Coordinates", "Utility", "Tells you where you died").on();
     public static final Module COPY_COORDS = add("copycoords", "Copy Coordinates", "Utility", "Bind a key in Controls").on();
+
+    public static final Module THEME = add("theme", "Menu Style", "Utility", "Theme and layout of this menu").on()
+            .choice("accent", "Theme", "Copper", "Ominous", "Patina", "Diamond", "Gold", "Redstone")
+            .slider("columns", "Columns", 2, 1, 3, 1)
+            .slider("width", "Menu width", 430, 360, 560, 10)
+            .slider("height", "Menu height", 250, 200, 340, 10)
+            .slider("opacity", "Panel opacity", .96, .4, 1, .02)
+            .toggle("rivets", "Corner rivets", true)
+            .toggle("descriptions", "Card descriptions", true);
 
     private Modules() {}
 }

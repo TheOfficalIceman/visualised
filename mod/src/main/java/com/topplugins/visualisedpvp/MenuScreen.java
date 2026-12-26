@@ -18,7 +18,6 @@ import org.lwjgl.glfw.GLFW;
 public final class MenuScreen extends Screen {
     private static final int TOP = 30;
     private static final int HOTBAR = 34;
-    private static final int CARD_H = 34;
     private static final int ROW_H = 24;
     private static final int[] SWATCHES = {0xFFF1F3F7, 0xFFFFC46B, 0xFF548BFF, 0xFF55FF7F,
             0xFFFFE14D, 0xFFFF9838, 0xFFFF5555, 0xFFD26EFF};
@@ -30,6 +29,7 @@ public final class MenuScreen extends Screen {
     private String query = "";
     private Module open;
     private Module.Setting dragging;
+    private int lastButton;
     private int scroll;
     private int left;
     private int top;
@@ -49,8 +49,9 @@ public final class MenuScreen extends Screen {
 
     @Override
     protected void init() {
-        w = Math.min(430, width - 12);
-        h = Math.min(250, height - 12);
+        Draw.theme();
+        w = Math.min((int) style("width", 430), width - 12);
+        h = Math.min((int) style("height", 250), height - 12);
         left = (width - w) / 2;
         top = (height - h) / 2;
         search = new EditBox(font, left + 144, top + 11, searchWidth() - 10, 12, Component.literal("Search"));
@@ -78,7 +79,15 @@ public final class MenuScreen extends Screen {
     }
 
     private int columns() {
-        return w >= 320 ? 2 : 1;
+        return Math.max(1, Math.min((int) style("columns", 2), w / 120));
+    }
+
+    private static double style(String id, double normal) {
+        return Modules.THEME.enabled() ? Modules.THEME.get(id) : normal;
+    }
+
+    private static int cardH() {
+        return style("descriptions", 1) != 0 ? 34 : 22;
     }
 
     private int bodyTop() {
@@ -103,12 +112,13 @@ public final class MenuScreen extends Screen {
 
     private int maxScroll() {
         int content = open != null ? 26 + open.settings.size() * ROW_H
-                : (visible().size() + columns() - 1) / columns() * (CARD_H + 4);
+                : (visible().size() + columns() - 1) / columns() * (cardH() + 4);
         return Math.max(0, content - bodyHeight());
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        Draw.theme();
         Draw.plate(g, left, top, w, h);
         g.drawString(font, "Visualised PvP", left + 10, top + 7, Draw.TEXT, true);
         g.drawString(font, "By TopPlugins - CryVux", left + 10, top + 18, Draw.OFF, false);
@@ -166,13 +176,15 @@ public final class MenuScreen extends Screen {
         for (int i = 0; i < list.size(); i++) {
             Module m = list.get(i);
             int x = left + 8 + i % columns() * (cw + 4);
-            int y = bodyTop() + i / columns() * (CARD_H + 4) - scroll;
-            if (y + CARD_H < bodyTop() || y > bodyTop() + bodyHeight()) continue;
-            boolean hover = Draw.inside(mouseX, mouseY, x, y, cw, CARD_H);
+            int y = bodyTop() + i / columns() * (cardH() + 4) - scroll;
+            if (y + cardH() < bodyTop() || y > bodyTop() + bodyHeight()) continue;
+            boolean hover = Draw.inside(mouseX, mouseY, x, y, cw, cardH());
             boolean on = m.enabled();
-            Draw.box(g, x, y, cw, CARD_H, hover ? Draw.LAMP : on ? Draw.COPPER : Draw.BORDER, Draw.CARD);
+            Draw.box(g, x, y, cw, cardH(), hover ? Draw.LAMP : on ? Draw.COPPER : Draw.BORDER, Draw.CARD);
             g.drawString(font, m.name, x + 8, y + 7, on ? Draw.TEXT : Draw.MUTED, false);
-            g.drawString(font, font.plainSubstrByWidth(m.description, cw - 28), x + 8, y + 21, Draw.OFF, false);
+            if (cardH() > 22) {
+                g.drawString(font, font.plainSubstrByWidth(m.description, cw - 28), x + 8, y + 21, Draw.OFF, false);
+            }
             Draw.bulb(g, x + cw - 18, y + 5, on);
         }
         if (list.isEmpty()) g.drawString(font, "No module matches", left + 12, bodyTop() + 8, Draw.MUTED, false);
@@ -192,6 +204,7 @@ public final class MenuScreen extends Screen {
         g.drawString(font, "< Back", x + 2, y + 6, Draw.LAMP, false);
         g.drawString(font, open.name, x + 52, y + 6, Draw.TEXT, false);
         g.drawString(font, "Reset", left + w - 74, y + 6, Draw.MUTED, false);
+        if (open.hud) g.drawString(font, "Style all", left + w - 134, y + 6, Draw.MUTED, false);
         Draw.bulb(g, left + w - 26, y + 4, open.enabled());
         y += 26;
         for (Module.Setting s : open.settings) {
@@ -208,6 +221,9 @@ public final class MenuScreen extends Screen {
                 String value = s.step() >= 1 ? String.valueOf((int) open.get(s.id()))
                         : String.format(Locale.ROOT, "%.2f", open.get(s.id()));
                 g.drawString(font, value, sx + sliderW() + 8, y + 7, Draw.MUTED, false);
+            } else if (s.kind() == Module.Kind.CHOICE) {
+                String value = "<  " + s.options().get(open.pick(s.id())) + "  >";
+                g.drawString(font, value, sliderX(), y + 7, Draw.LAMP, false);
             } else {
                 int sx = sliderX();
                 int current = open.argb(s.id());
@@ -237,9 +253,13 @@ public final class MenuScreen extends Screen {
         double mx = event.x();
         double my = event.y();
         int button = event.button();
+        lastButton = button;
         Config config = VisualisedPvp.config;
         if (Draw.inside(mx, my, left + w - 144, top + 7, 56, 18)) minecraft.setScreen(new HudEditorScreen());
-        else if (Draw.inside(mx, my, left + w - 84, top + 7, 52, 18)) config.nextProfile();
+        else if (Draw.inside(mx, my, left + w - 84, top + 7, 52, 18)) {
+            config.nextProfile();
+            rebuildWidgets();
+        }
         else if (Draw.inside(mx, my, left + w - 29, top + 7, 11, 18)) config.newProfile();
         else if (Draw.inside(mx, my, left + w - 16, top + 7, 11, 18)) config.deleteProfile();
         for (int i = 0; i < Modules.CATEGORIES.length; i++) {
@@ -258,8 +278,8 @@ public final class MenuScreen extends Screen {
                 for (int i = 0; i < list.size(); i++) {
                     Module m = list.get(i);
                     int x = left + 8 + i % columns() * (cw + 4);
-                    int y = bodyTop() + i / columns() * (CARD_H + 4) - scroll;
-                    if (!Draw.inside(mx, my, x, y, cw, CARD_H)) continue;
+                    int y = bodyTop() + i / columns() * (cardH() + 4) - scroll;
+                    if (!Draw.inside(mx, my, x, y, cw, cardH())) continue;
                     // The switch toggles; the rest of the card (or right click) opens settings.
                     if (button == 0 && (Draw.inside(mx, my, x + cw - 30, y, 30, 20) || m.settings.isEmpty())) {
                         m.setEnabled(!m.enabled());
@@ -286,10 +306,16 @@ public final class MenuScreen extends Screen {
         }
         if (Draw.inside(mx, my, left + w - 78, y, 34, 20)) {
             VisualisedPvp.config.state(open).values.clear();
+            restyled();
             return true;
         }
         if (Draw.inside(mx, my, left + w - 34, y, 26, 20)) {
             open.setEnabled(!open.enabled());
+            restyled();
+            return true;
+        }
+        if (open.hud && Draw.inside(mx, my, left + w - 138, y, 54, 20)) {
+            styleAll(open);
             return true;
         }
         y += 26;
@@ -297,6 +323,11 @@ public final class MenuScreen extends Screen {
             if (Draw.inside(mx, my, x, y, w - 16, ROW_H - 3)) {
                 if (s.kind() == Module.Kind.TOGGLE) {
                     open.set(s.id(), open.flag(s.id()) ? 0 : 1);
+                    restyled();
+                } else if (s.kind() == Module.Kind.CHOICE) {
+                    int count = s.options().size();
+                    open.set(s.id(), (open.pick(s.id()) + (lastButton == 1 ? count - 1 : 1)) % count);
+                    restyled();
                 } else if (s.kind() == Module.Kind.SLIDER) {
                     dragging = s;
                     slide(mx);
@@ -313,6 +344,20 @@ public final class MenuScreen extends Screen {
             y += ROW_H;
         }
         return false;
+    }
+
+    /** The menu lays itself out again when its own style changes. */
+    private void restyled() {
+        if (open == Modules.THEME) rebuildWidgets();
+    }
+
+    private static void styleAll(Module from) {
+        for (Module to : Modules.ALL) {
+            if (!to.hud || to == from) continue;
+            for (String id : new String[] {"color", "background", "opacity", "frame", "padding", "shadow", "chroma", "brackets"}) {
+                to.set(id, from.get(id));
+            }
+        }
     }
 
     private void slide(double mx) {
@@ -343,6 +388,7 @@ public final class MenuScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        if (dragging != null) restyled();
         dragging = null;
         return super.mouseReleased(event);
     }

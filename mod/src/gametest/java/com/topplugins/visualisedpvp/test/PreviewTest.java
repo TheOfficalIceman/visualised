@@ -34,6 +34,16 @@ public class PreviewTest implements FabricClientGameTest {
         context.setScreen(HudEditorScreen::new);
         context.waitTicks(10);
         context.takeScreenshot("5-hud-editor");
+        context.setScreen(() -> new MenuScreen().show(Modules.THEME));
+        context.waitTicks(10);
+        context.takeScreenshot("6-menu-style");
+        context.runOnClient(client -> {
+            Modules.THEME.set("accent", 1);
+            Modules.THEME.set("columns", 3);
+        });
+        context.setScreen(MenuScreen::new);
+        context.waitTicks(10);
+        context.takeScreenshot("7-ominous-theme");
         context.setScreen(TitleScreen::new);
     }
 }

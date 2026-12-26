@@ -20,6 +20,7 @@ public final class HudEditorScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+        Draw.theme();
         g.fill(width / 2, 0, width / 2 + 1, height, 0x40FFFFFF);
         g.fill(0, height / 2, width, height / 2 + 1, 0x40FFFFFF);
         sizes.clear();

@@ -88,6 +88,9 @@ public final class VisualisedPvp implements ClientModInitializer {
         hideable(VanillaHudElements.TITLE_AND_SUBTITLE, Modules.NO_TITLES);
         hideable(VanillaHudElements.OVERLAY_MESSAGE, Modules.NO_ACTIONBAR);
 
+        // HUD frames use the theme colour before any menu has been opened.
+        ClientTickEvents.END_CLIENT_TICK.register(client -> Draw.theme());
+
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof TitleScreen) {
                 ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) ->

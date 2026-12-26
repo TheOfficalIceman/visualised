@@ -7,9 +7,15 @@ import net.minecraft.client.Minecraft;
 
 /** One feature with its settings. */
 public final class Module {
-    public enum Kind { TOGGLE, SLIDER, COLOR }
+    public enum Kind { TOGGLE, SLIDER, COLOR, CHOICE }
 
-    public record Setting(String id, String name, Kind kind, double def, double min, double max, double step) {}
+    /** Every value is a number; a choice stores the index of the chosen option. */
+    public record Setting(String id, String name, Kind kind, double def, double min, double max, double step,
+            List<String> options) {
+        Setting(String id, String name, Kind kind, double def, double min, double max, double step) {
+            this(id, name, kind, def, min, max, step, List.of());
+        }
+    }
 
     public final String id;
     public final String name;
@@ -43,6 +49,11 @@ public final class Module {
         color("color", "Text colour", 0xFFF1F3F7);
         toggle("background", "Background", true);
         slider("opacity", "Background opacity", .55, 0, 1, .05);
+        choice("frame", "Frame", "None", "Outline", "Side bar");
+        slider("padding", "Padding", 4, 1, 8, 1);
+        toggle("shadow", "Text shadow", true);
+        toggle("chroma", "Rainbow text", false);
+        toggle("brackets", "[Brackets]", false);
         return this;
     }
 
@@ -61,6 +72,16 @@ public final class Module {
         return this;
     }
 
+    Module choice(String sid, String label, String... options) {
+        settings.add(new Setting(sid, label, Kind.CHOICE, 0, 0, options.length - 1, 1, List.of(options)));
+        return this;
+    }
+
+    /** The index of the chosen option. */
+    public int pick(String sid) {
+        return (int) get(sid);
+    }
+
     public boolean enabled() {
         return VisualisedPvp.config.state(this).enabled;
     }
@@ -74,7 +95,7 @@ public final class Module {
         for (Setting s : settings) {
             if (!s.id().equals(sid)) continue;
             if (saved == null || !Double.isFinite(saved)) return s.def();
-            return s.kind() == Kind.SLIDER ? Math.max(s.min(), Math.min(s.max(), saved)) : saved;
+            return s.kind() == Kind.SLIDER || s.kind() == Kind.CHOICE ? Math.max(s.min(), Math.min(s.max(), saved)) : saved;
         }
         throw new IllegalArgumentException(sid);
     }

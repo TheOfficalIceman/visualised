@@ -50,26 +50,40 @@ final class Hud {
     }
 
     private static void box(GuiGraphics g, Module m, int x, int y, int w, int h) {
-        if (!m.flag("background")) return;
-        int alpha = (int) (m.get("opacity") * 255);
-        Draw.round(g, x, y, w, h, alpha << 24 | 0x101312);
+        if (m.flag("background")) {
+            int alpha = (int) (m.get("opacity") * 255);
+            Draw.round(g, x, y, w, h, alpha << 24 | 0x101312);
+        }
+        int frame = m.pick("frame");
+        if (frame == 1) {
+            g.fill(x, y, x + w, y + 1, Draw.LAMP);
+            g.fill(x, y + h - 1, x + w, y + h, Draw.LAMP);
+            g.fill(x, y + 1, x + 1, y + h - 1, Draw.LAMP);
+            g.fill(x + w - 1, y + 1, x + w, y + h - 1, Draw.LAMP);
+        } else if (frame == 2) {
+            g.fill(x, y, x + 2, y + h, Draw.LAMP);
+        }
     }
 
     private static int[] lines(GuiGraphics g, Minecraft client, Module m, List<String> lines, int colour) {
         if (lines.isEmpty()) return new int[] {0, 0};
+        if (m.flag("brackets")) lines = lines.stream().map(line -> "[" + line + "]").toList();
+        int pad = (int) m.get("padding");
         int w = 0;
         for (String line : lines) w = Math.max(w, client.font.width(line));
-        w += 8;
-        int h = lines.size() * 10 + 4;
+        w += pad * 2;
+        int h = lines.size() * 10 + pad;
         box(g, m, 0, 0, w, h);
-        for (int i = 0; i < lines.size(); i++) g.drawString(client.font, lines.get(i), 4, 3 + i * 10, colour, true);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(client.font, lines.get(i), pad, pad / 2 + 1 + i * 10, colour, m.flag("shadow"));
+        }
         return new int[] {w, h};
     }
 
     private static int[] content(GuiGraphics g, Minecraft client, Module m, boolean preview) {
         LocalPlayer p = client.player;
         if (p == null) return new int[] {0, 0};
-        int colour = m.argb("color");
+        int colour = m.flag("chroma") ? Draw.chroma() : m.argb("color");
         if (m == Modules.KEYS) return keys(g, client, m, colour);
         if (m == Modules.ARMOR) return armor(g, client, m, colour, preview);
         if (m == Modules.COMPASS) return compass(g, client, m, colour);
@@ -246,12 +260,26 @@ final class Hud {
         int len = (int) m.get("length");
         int gap = (int) m.get("gap");
         int t = (int) m.get("thickness");
-        int colour = m.argb("color");
+        int colour = m.flag("chroma") ? Draw.chroma() : m.argb("color");
         int a = -t / 2;
-        g.fill(cx - gap - len, cy + a, cx - gap, cy + a + t, colour);
-        g.fill(cx + gap + 1, cy + a, cx + gap + 1 + len, cy + a + t, colour);
-        g.fill(cx + a, cy - gap - len, cx + a + t, cy - gap, colour);
-        g.fill(cx + a, cy + gap + 1, cx + a + t, cy + gap + 1 + len, colour);
-        if (m.flag("dot")) g.fill(cx + a, cy + a, cx + a + t, cy + a + t, colour);
+        int shape = m.pick("shape");
+        if (shape == 0 || shape == 1) {
+            bar(g, m, cx - gap - len, cy + a, len, t, colour);
+            bar(g, m, cx + gap + 1, cy + a, len, t, colour);
+            if (shape == 0) bar(g, m, cx + a, cy - gap - len, t, len, colour);
+            bar(g, m, cx + a, cy + gap + 1, t, len, colour);
+        } else if (shape == 3) {
+            int r = gap + len;
+            bar(g, m, cx - r, cy - r, r * 2 + 1, t, colour);
+            bar(g, m, cx - r, cy + r + 1 - t, r * 2 + 1, t, colour);
+            bar(g, m, cx - r, cy - r + t, t, r * 2 + 1 - t * 2, colour);
+            bar(g, m, cx + r + 1 - t, cy - r + t, t, r * 2 + 1 - t * 2, colour);
+        }
+        if (shape == 2 || m.flag("dot")) bar(g, m, cx + a, cy + a, t, t, colour);
+    }
+
+    private static void bar(GuiGraphics g, Module m, int x, int y, int w, int h, int colour) {
+        if (m.flag("outline")) g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF000000);
+        g.fill(x, y, x + w, y + h, colour);
     }
 }

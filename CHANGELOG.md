@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (not yet released)
+- Mod: menu themes, layout options, HUD text styles, crosshair shapes
+- Launcher: themes, backgrounds, layout options
+- Website: real Minecraft block and item textures
+
 ## 0.3.0 (not yet released)
 - New trial chamber look for the website, launcher and in-game menu: hotbar, copper bulbs, our own pixel font
 - Mod: 45 new modules (PvP counters, world info, compass, inventory view, hit effects, hide options)
