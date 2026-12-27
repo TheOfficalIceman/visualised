@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage } = require('electron');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
@@ -8,9 +8,17 @@ const modrinth = require('./lib/modrinth');
 const options = require('./lib/options');
 const worlds = require('./lib/worlds');
 const textures = require('./lib/textures');
+const auth = require('./lib/auth');
+const game = require('./lib/game');
+const client = require('./lib/client');
 
 const DISCORD = 'https://discord.gg/F9qKKu3wYk';
 let gameDir;
+let settings = {};
+let win;
+let session = null;
+let flow = null;
+let busy = false;
 
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
 const defaultGameDir = () => {
@@ -19,7 +27,83 @@ const defaultGameDir = () => {
   return path.join(os.homedir(), '.minecraft');
 };
 
+const accountFile = () => path.join(app.getPath('userData'), 'account.bin');
+const dataDir = () => path.join(app.getPath('userData'), 'minecraft');
+const bundledDir = () => (app.isPackaged ? path.join(process.resourcesPath, 'bundled') : path.join(__dirname, 'bundled'));
+const clientId = () => settings.clientId || require('./app-config.json').msClientId;
+const say = (text) => win?.webContents.send('progress', text);
+
+async function saveSettings(change) {
+  settings = { ...settings, ...change };
+  await fs.writeFile(settingsFile(), JSON.stringify(settings));
+}
+
+/** The refresh token is kept only if the system can encrypt it. */
+async function remember(token) {
+  if (safeStorage.isEncryptionAvailable()) await fs.writeFile(accountFile(), safeStorage.encryptString(token), { mode: 0o600 });
+}
+
+async function restore() {
+  const saved = await fs.readFile(accountFile()).catch(() => null);
+  if (!saved || !clientId() || !safeStorage.isEncryptionAvailable()) return null;
+  const tokens = await auth.refresh(clientId(), safeStorage.decryptString(saved));
+  await remember(tokens.refresh_token);
+  return auth.minecraft(tokens.access_token);
+}
+
+/** Direct launch for signed-in players; otherwise set up Mojang's own launcher. */
+async function play() {
+  if (busy) throw new Error('Already working on it');
+  busy = true;
+  try {
+    say('Installing the client');
+    await client.installClient(gameDir, bundledDir());
+    if (!clientId()) {
+      await client.addProfile(gameDir, await game.fabricProfile());
+      const opened = await client.openOfficial();
+      return { official: true, opened };
+    }
+    session = session || await restore();
+    if (!session) return { signIn: true };
+    const prepared = await game.prepare(dataDir(), say);
+    say('Starting Minecraft');
+    await game.start(prepared, session, { gameDir, memoryGb: settings.memoryGb || 3 }, (code, log) => {
+      if (code) say(`Minecraft closed with error ${code}. Log: ${log}`);
+    });
+    return { started: true };
+  } finally {
+    busy = false;
+  }
+}
+
 const handlers = {
+  account: async () => {
+    session = session || await restore().catch(() => null);
+    return { name: session?.name || null, canSignIn: Boolean(clientId()), memoryGb: settings.memoryGb || 3, clientId: settings.clientId || '' };
+  },
+  signIn: async () => {
+    if (!clientId()) throw new Error('Add a Microsoft app client ID in Settings first.');
+    flow = await auth.begin(clientId());
+    await shell.openExternal('https://www.microsoft.com/link');
+    return { code: flow.user_code };
+  },
+  finishSignIn: async () => {
+    const tokens = await auth.waitFor(clientId(), flow);
+    session = await auth.minecraft(tokens.access_token);
+    await remember(tokens.refresh_token);
+    return session.name;
+  },
+  signOut: async () => {
+    session = null;
+    await fs.rm(accountFile(), { force: true });
+  },
+  saveLaunchSettings: async (id, memoryGb) => {
+    const value = String(id || '').trim();
+    if (value && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)) throw new Error('A client ID looks like 00000000-0000-0000-0000-000000000000');
+    await saveSettings({ clientId: value, memoryGb: Math.max(2, Math.min(16, Number(memoryGb) || 3)) });
+  },
+  play,
+
   info: async () => ({
     gameDir,
     version: app.getVersion(),
@@ -34,7 +118,7 @@ const handlers = {
     const r = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled) return gameDir;
     gameDir = r.filePaths[0];
-    await fs.writeFile(settingsFile(), JSON.stringify({ gameDir }));
+    await saveSettings({ gameDir });
     return gameDir;
   },
   listMods: () => mods.list(gameDir),
@@ -60,12 +144,14 @@ const handlers = {
 };
 
 app.whenReady().then(async () => {
-  gameDir = await fs.readFile(settingsFile(), 'utf8').then((t) => JSON.parse(t).gameDir).catch(() => null) || defaultGameDir();
+  settings = await fs.readFile(settingsFile(), 'utf8').then(JSON.parse).catch(() => ({}));
+  gameDir = settings.gameDir || defaultGameDir();
   for (const [name, fn] of Object.entries(handlers)) {
     ipcMain.handle(name, (_event, ...args) => fn(...args));
   }
-  const win = new BrowserWindow({
-    width: 1100, height: 720, minWidth: 800, minHeight: 560, backgroundColor: '#111318', autoHideMenuBar: true,
+  win = new BrowserWindow({
+    width: 1180, height: 760, minWidth: 860, minHeight: 600, backgroundColor: '#0d1018', autoHideMenuBar: true,
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

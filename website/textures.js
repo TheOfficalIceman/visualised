@@ -92,9 +92,4 @@
   for (const img of document.querySelectorAll('img[data-item]')) {
     load(`item/${img.dataset.item}`).then((real) => { img.src = real.src; img.classList.add('mc-real', 'mc-item'); }).catch(() => {});
   }
-
-  // Tiling backgrounds used by the style sheet.
-  for (const [property, name] of [['--stone', 'deepslate_bricks'], ['--wood', 'oak_planks']]) {
-    load(`block/${name}`).then(() => document.documentElement.style.setProperty(property, `url("${BASE}block/${name}.png")`)).catch(() => {});
-  }
 })();

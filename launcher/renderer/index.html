@@ -7,12 +7,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1><svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#36C5CE" d="M2 4h30l20 50-4 22z"/><path fill="#548BFF" d="M68 4h30L48 76l4-22z"/></svg>Visualised PvP</h1>
-  <small>By TopPlugins - CryVux</small>
-</header>
+<aside>
+  <h1><img src="logo.png" alt="">Visualised <b>PvP</b></h1>
+  <nav id="tabs" aria-label="Pages"></nav>
+  <button type="button" id="account"><span id="avatar">?</span><span><b id="who">Not signed in</b><small id="who-sub">Click to sign in</small></span></button>
+  <small class="credit">By TopPlugins - CryVux</small>
+</aside>
 <main><div id="view"></div></main>
-<nav id="tabs" aria-label="Pages"></nav>
 <div id="status" role="status"></div>
 <script src="style.js"></script>
 <script src="app.js"></script>

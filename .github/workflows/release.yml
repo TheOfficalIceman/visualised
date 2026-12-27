@@ -1,12 +1,27 @@
 name: release
+# Publishes password-protected downloads. The passwords are repository secrets
+# (Settings, Secrets and variables, Actions): MOD_PASSWORD and LAUNCHER_PASSWORD.
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Version tag, for example v0.1.0
+        description: Version tag, for example v0.6.0
         required: true
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both passwords
+        env:
+          MOD_PASSWORD: ${{ secrets.MOD_PASSWORD }}
+          LAUNCHER_PASSWORD: ${{ secrets.LAUNCHER_PASSWORD }}
+        run: |
+          if [ -z "$MOD_PASSWORD" ] || [ -z "$LAUNCHER_PASSWORD" ]; then
+            echo "::error::Add the MOD_PASSWORD and LAUNCHER_PASSWORD repository secrets first."
+            exit 1
+          fi
   build:
+    needs: check
     uses: ./.github/workflows/build.yml
   publish:
     needs: build
@@ -16,8 +31,19 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { path: files, merge-multiple: true }
-      - run: cd files && sha256sum * > SHA256SUMS.txt
-      - run: gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+      - name: Lock the downloads
+        env:
+          MOD_PASSWORD: ${{ secrets.MOD_PASSWORD }}
+          LAUNCHER_PASSWORD: ${{ secrets.LAUNCHER_PASSWORD }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir out
+          zip -j -q -P "$MOD_PASSWORD" "out/VisualisedPvP-mod-$TAG.zip" files/*.jar
+          zip -j -q -P "$LAUNCHER_PASSWORD" "out/VisualisedPvP-windows-$TAG.zip" files/*Setup*.exe
+          zip -j -q -P "$LAUNCHER_PASSWORD" "out/VisualisedPvP-windows-portable-$TAG.zip" files/*Portable*.exe
+          zip -j -q -P "$LAUNCHER_PASSWORD" "out/VisualisedPvP-mac-$TAG.zip" files/*.dmg
+          cd out && sha256sum * > SHA256SUMS.txt
+      - run: gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes --notes "The downloads are password-protected. Ask for the password in Visualised SMP."
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}

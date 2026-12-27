@@ -1,9 +1,13 @@
 # Changelog
 
+## 0.6.0 (not yet released)
+- New rounded look with the V logo for the mod, launcher and website
+- Mod: sidebar menu, smooth font, title screen branding, 18 more readouts
+- Launcher: Play button, Microsoft sign-in and direct launch (needs a Mojang-approved app ID)
+- Password-locked downloads and a trailer
+
 ## 0.5.0 (not yet released)
 - 34 new modules
-- Rounded look for the mod menu, launcher and website
-- Animated trailer in five languages
 
 ## 0.4.0 (not yet released)
 - Mod: menu themes, layout options, HUD text styles, crosshair shapes

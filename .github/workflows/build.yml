@@ -24,10 +24,12 @@ jobs:
             !mod/build/libs/*-sources.jar
           if-no-files-found: error
   launcher:
+    needs: mod
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # The Intel Mac runner builds the same universal app and is much easier to get.
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     defaults:
       run: { working-directory: launcher }
@@ -35,6 +37,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - uses: actions/download-artifact@v4
+        with: { name: mod, path: launcher/bundled }
       - run: npm install
       - run: npm test
       - run: npm run dist
@@ -44,5 +48,4 @@ jobs:
           path: |
             launcher/dist/*.exe
             launcher/dist/*.dmg
-            launcher/dist/*.zip
           if-no-files-found: error

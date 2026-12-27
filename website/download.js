@@ -2,14 +2,15 @@
 const REPO = 'TheOfficalIceman/visualised';
 const ua = navigator.userAgent;
 document.getElementById('os').textContent = /Android|iPhone|iPad/.test(ua) ? 'a Windows or Mac computer'
-  : /Windows/.test(ua) ? 'the Windows installer (.exe)'
-  : /Mac/.test(ua) ? 'the macOS .dmg (Apple Silicon and Intel)' : 'the mod (.jar)';
+  : /Windows/.test(ua) ? 'the Windows launcher'
+  : /Mac/.test(ua) ? 'the macOS launcher (Apple Silicon and Intel)' : 'the mod';
 
 const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text || '' });
 
 let latest = null;
 let failed = false;
-const FILES = { mod: /\.jar$/, windows: /Setup.*\.exe$/, mac: /\.dmg$/ };
+// Releases hold password-protected zips.
+const FILES = { mod: /-mod-.*\.zip$/, windows: /-windows-(?!portable).*\.zip$/, mac: /-mac-.*\.zip$/ };
 
 /** Starts a real download from the latest release, or says why it cannot. */
 async function download(kind, noticeId) {
@@ -21,7 +22,7 @@ async function download(kind, noticeId) {
     notice.textContent = failed ? 'Could not reach GitHub. Please try again later.' : 'No public release yet. Check back soon!';
     return;
   }
-  notice.textContent = `Downloading ${asset.name}`;
+  notice.textContent = `Downloading ${asset.name}. It asks for the password when you open it.`;
   location.assign(asset.browser_download_url);
 }
 

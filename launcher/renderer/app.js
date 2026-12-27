@@ -49,24 +49,42 @@ const PRESET_TEXT = {
 
 const pages = {
   async Home(out) {
-    const i = await window.api.info();
-    const vault = button('', async () => {
-      for (const slug of ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling']) {
-        say(`Installing ${slug}...`);
-        await window.api.install(slug, 'mod');
-      }
-      say('Performance pack is installed');
-      show('Home');
+    const [i, me] = await Promise.all([window.api.info(), window.api.account()]);
+    const play = button('', async () => {
+      progress.textContent = 'Starting...';
+      const result = await window.api.play();
+      if (result.signIn) { await signIn(); progress.textContent = 'Signed in. Press Play again.'; }
+      else if (result.started) progress.textContent = 'Minecraft is starting. The first window can take a minute.';
+      else progress.textContent = result.opened
+        ? 'Pick "Visualised PvP" in the Minecraft Launcher and press Play.'
+        : 'Open the Minecraft Launcher and pick "Visualised PvP".';
     });
-    vault.className = 'vault';
-    vault.append(el('img', { src: picture('vault', 'vault.png'), alt: '' }), el('span', { textContent: 'Install performance pack' }));
+    play.id = 'play';
+    play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    play.append(el('span', {}, el('b', { textContent: 'Play' }), el('small', { textContent: 'Minecraft 1.21.11 with Visualised PvP' })));
+    const progress = el('p', { id: 'progress', role: 'status' });
+    progress.textContent = me.canSignIn ? '' : 'Play sets everything up and opens the official Minecraft Launcher.';
+    const quick = (title, detail, key, action) => {
+      const b = button('', action);
+      b.className = 'quick';
+      b.append(el('img', { src: picture(key, `ic_${key}.png`), alt: '' }), el('b', { textContent: title }), el('small', { textContent: detail }));
+      return b;
+    };
     out.append(
-      div('home', div('', el('h2', { textContent: 'Ready your loadout' }),
-        el('p', { textContent: 'Open the vault to add the 1.21.11 performance mods. Start the game from the official Minecraft Launcher.' })), vault),
-      div('stats', stat('Installed mods', String(i.mods)), stat('Processor', i.cpu), stat('Threads', String(i.cores)),
-        stat('Memory', `${i.ramGb} GB`), stat('System', i.system)),
-      el('h3', { textContent: 'Game folder' }),
-      card(i.gameDir, 'Mods, packs and worlds are read from here.', button('Change', async () => { await window.api.chooseDir(); show('Home'); })),
+      div('hero', el('img', { src: 'logo.png', alt: '' }), el('h2', { textContent: 'Visualised PvP' }),
+        el('p', { textContent: 'Your PvP experience, your way.' }), play, progress),
+      div('quicks',
+        quick('Performance pack', 'Sodium, Lithium and more', 'bulb', async () => {
+          for (const slug of ['fabric-api', 'sodium', 'lithium', 'ferrite-core', 'immediatelyfast', 'entityculling']) {
+            say(`Installing ${slug}...`);
+            await window.api.install(slug, 'mod');
+          }
+          say('Performance pack is installed');
+          show('Home');
+        }),
+        quick(`${i.mods} mods`, 'Switch them on or off', 'copper', () => show('Mods')),
+        quick('Get more', 'Mods, packs, shaders', 'grass', () => show('Browse'))),
+      div('stats', stat('Processor', i.cpu), stat('Threads', String(i.cores)), stat('Memory', `${i.ramGb} GB`), stat('System', i.system)),
     );
   },
   async Browse(out) {
@@ -155,6 +173,7 @@ const pages = {
       b.className = look[key] ? 'switch on' : 'switch';
       b.setAttribute('aria-label', label);
       b.setAttribute('aria-pressed', look[key]);
+      b.append(el('i'));
       return div('setting', el('b', { textContent: label }), div('choices', b));
     };
     const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
@@ -180,7 +199,8 @@ const pages = {
       row(button('Choose my picture', () => file.click()), file),
       slider('Background dimming', 'dim', 40, 100, '%'),
       slider('Interface size', 'size', 80, 130, '%'),
-      choice('Hotbar position', 'hotbar', ['Bottom', 'Left', 'Top']),
+      choice('Menu position', 'menu', ['Left', 'Top', 'Bottom']),
+      slider('Roundness', 'corners', 0, 24, 'px'),
       choice('Panels', 'panels', ['Solid', 'Glass']),
       toggle('Animations', 'motion'),
       toggle('Block pictures from my installed game', 'gameTextures', refreshPictures),
@@ -191,14 +211,40 @@ const pages = {
       })),
     );
   },
+  async Settings(out) {
+    const [i, me] = await Promise.all([window.api.info(), window.api.account()]);
+    const memory = el('input', { type: 'number', min: 2, max: Math.max(2, Math.min(16, i.ramGb - 2)), value: me.memoryGb });
+    memory.setAttribute('aria-label', 'Memory in GB');
+    const id = el('input', { value: me.clientId, placeholder: me.canSignIn ? 'Built in' : '00000000-0000-0000-0000-000000000000' });
+    id.setAttribute('aria-label', 'Microsoft app client ID');
+    out.append(
+      el('h3', { textContent: 'Game folder' }),
+      card(i.gameDir, 'Mods, packs and worlds are read from here.', button('Change', async () => { await window.api.chooseDir(); show('Settings'); })),
+      el('h3', { textContent: 'Launching' }),
+      div('setting', el('b', { textContent: 'Memory for the game (GB)' }), div('choices', memory)),
+      div('setting', el('b', { textContent: 'Microsoft app client ID' }), div('choices', id)),
+      sub('Signing in and launching from here needs a Microsoft app that Mojang has approved. Without one, Play uses the official Minecraft Launcher.'),
+      row(primary('Save', async () => { await window.api.saveLaunchSettings(id.value, memory.value); say('Saved'); await refreshAccount(); })),
+    );
+  },
   async Discord(out) {
     out.append(div('invite', el('h2', { textContent: 'Join our Discord' }), el('p', { textContent: 'Help, updates and feedback for Visualised PvP.' }),
       primary('Join Our Discord', () => window.api.discord())));
   },
 };
 
-// Hotbar slot pictures.
-const ICONS = { Home: 'grass', Browse: 'bulb', Mods: 'copper', Performance: 'red', Worlds: 'log', Style: 'bulb', Discord: 'soul' };
+// Line icons for the menu.
+const ICONS = {
+  Home: 'M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z',
+  Browse: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5 12 4 4',
+  Mods: 'M12 3 4 7.5v9L12 21l8-4.5v-9zm-8 4.5 8 4.5 8-4.5M12 12v9',
+  Performance: 'M13 3 5 13.5h5L9 21l9-11h-5.5z',
+  Worlds: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-9 9h18M12 3c3 3.500 3 14.500 0 18-3-3.500-3-14.500 0-18z',
+  Style: 'M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500-.5-1.200.2-2.500 1.700-2.500H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 12h.01M10 7.500h.01M15 8h.01',
+  Settings: 'M4 7h10m4 0h2M4 17h4m4 0h8M16 4.500v5M10 14.500v5',
+  Discord: 'M4 5h16v11H10l-6 4zM9 10.500h.01M15 10.500h.01',
+};
+// Block pictures for the home cards: the player's own game textures when found, our art when not.
 let made = {};
 const picture = (key, fallback) => made[key] || fallback;
 
@@ -209,20 +255,45 @@ async function show(name) {
   view.replaceChildren(out);
   try { await pages[name](out); } catch (e) { say(e.message); }
 }
-document.getElementById('tabs').append(...Object.keys(pages).map((n) => {
-  const b = el('button', { type: 'button', title: `Press ${Object.keys(pages).indexOf(n) + 1}` },
-    el('img', { src: `ic_${ICONS[n]}.png`, alt: '', className: 'icon' }), el('span', { textContent: n }));
+document.getElementById('tabs').append(...Object.keys(pages).map((n, index) => {
+  const b = el('button', { type: 'button', title: `Press ${index + 1}` });
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
+  b.append(el('span', { textContent: n }));
   b.dataset.page = n;
   b.onclick = () => show(n);
   return b;
 }));
 
+async function refreshAccount() {
+  const me = await window.api.account();
+  document.getElementById('who').textContent = me.name || 'Not signed in';
+  document.getElementById('who-sub').textContent = me.name ? 'Click to sign out' : me.canSignIn ? 'Click to sign in' : 'Sign-in not set up';
+  document.getElementById('avatar').textContent = (me.name || '?').slice(0, 1).toUpperCase();
+}
+async function signIn() {
+  const { code } = await window.api.signIn();
+  status.textContent = `Enter the code ${code} at microsoft.com/link, in the browser that just opened.`;
+  clearTimeout(say.timer);
+  const name = await window.api.finishSignIn();
+  say(`Signed in as ${name}`);
+  await refreshAccount();
+}
+document.getElementById('account').onclick = async () => {
+  try {
+    const me = await window.api.account();
+    if (me.name) { await window.api.signOut(); await refreshAccount(); }
+    else if (me.canSignIn) await signIn();
+    else show('Settings');
+  } catch (e) { say(e.message.replace(/^Error invoking remote method '\w+': (Error: )?/, '')); }
+};
+window.api.onProgress((text) => {
+  const line = document.getElementById('progress');
+  if (line) line.textContent = text;
+  else say(text);
+});
+
 async function refreshPictures() {
   made = await gameIcons();
-  for (const b of document.getElementById('tabs').children) {
-    const key = ICONS[b.dataset.page];
-    b.querySelector('img').src = picture(b.dataset.page === 'Style' ? 'style' : key, `ic_${key}.png`);
-  }
 }
 // Number keys pick a slot, as in the game.
 addEventListener('keydown', (e) => {
@@ -230,5 +301,5 @@ addEventListener('keydown', (e) => {
   const slot = document.getElementById('tabs').children[Number(e.key) - 1];
   if (slot) slot.click();
 });
-show('Home');
-refreshPictures().then(() => { if (made.vault && document.querySelector('.vault img')) document.querySelector('.vault img').src = made.vault; });
+refreshAccount().catch(() => {});
+refreshPictures().finally(() => show('Home'));

@@ -1,24 +1,24 @@
 'use strict';
 // How the launcher looks. Saved on this computer only.
 const THEMES = {
-  Copper: ['#c9704f', '#7a3f2c', '#ffc46b'], Ominous: ['#8a6bc9', '#453366', '#d6a6ff'], Patina: ['#4fa58c', '#27594b', '#9cf2d4'],
-  Diamond: ['#3fb8c9', '#1f5f6b', '#8cf4ff'], Gold: ['#c9a23f', '#6b541f', '#ffe27a'], Redstone: ['#c94f4f', '#6b2727', '#ff9a8c'],
+  Night: ['#36c5ce', '#548bff'], Amethyst: ['#9b7bff', '#6a4fd6'], Emerald: ['#3fd18f', '#23916a'],
+  Gold: ['#ffc14d', '#e8862e'], Rose: ['#ff6b8b', '#d14473'], Mono: ['#dde3ee', '#8d97aa'],
 };
-const DEFAULTS = { theme: 'Copper', background: 'Chamber', picture: '', dim: 88, size: 100, hotbar: 'Bottom', panels: 'Solid', motion: true, gameTextures: true };
+const DEFAULTS = { theme: 'Night', background: 'World', picture: '', dim: 62, size: 100, menu: 'Left', panels: 'Glass', corners: 16, motion: true, gameTextures: true };
 const look = { ...DEFAULTS };
 try { Object.assign(look, JSON.parse(localStorage.getItem('look') || '{}')); } catch { /* keep the defaults */ }
 
 function applyLook() {
   const root = document.documentElement.style;
-  const [frame, shade, lamp] = THEMES[look.theme] || THEMES.Copper;
-  root.setProperty('--copper', frame);
-  root.setProperty('--copper-dark', shade);
-  root.setProperty('--lamp', lamp);
-  const picture = { Chamber: 'url(hero.jpg)', World: 'url(world.jpg)', Plain: 'none', 'My picture': look.picture ? `url("${look.picture}")` : 'url(hero.jpg)' };
-  root.setProperty('--picture', picture[look.background] || picture.Chamber);
+  const [accent, second] = THEMES[look.theme] || THEMES.Night;
+  root.setProperty('--accent', accent);
+  root.setProperty('--accent-2', second);
+  const picture = { Chamber: 'url(hero.jpg)', World: 'url(world.jpg)', Plain: 'none', 'My picture': look.picture ? `url("${look.picture}")` : 'url(world.jpg)' };
+  root.setProperty('--picture', picture[look.background] || picture.World);
   root.setProperty('--dim', String(look.dim / 100));
   root.setProperty('--size', String(look.size / 100));
-  document.body.dataset.hotbar = look.hotbar;
+  root.setProperty('--round', `${look.corners}px`);
+  document.body.dataset.menu = look.menu;
   document.body.dataset.panels = look.panels;
   document.body.dataset.motion = look.motion ? 'on' : 'off';
 }
@@ -83,7 +83,6 @@ async function gameIcons() {
     await add('log', () => block('oak_log_top', 'oak_log'));
     await add('soul', () => block('amethyst_block', 'amethyst_block'));
     await add('style', () => block('lapis_block', 'lapis_block'));
-    await add('vault', async () => cube(await get('vault_top'), await get('vault_front_off'), await get('vault_side_off')));
     return made;
   } catch {
     return {};

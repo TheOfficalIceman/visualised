@@ -75,13 +75,17 @@
     }
   }
 
-  // Flat block clouds, coloured with the snow texture.
+  // A square moon and stars, drawn with the snow texture.
   if (name === 'world') {
-    for (let i = -14; i < 26; i++) for (let k = -2; k < 24; k++) {
-      const h = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
-      if (h - Math.floor(h) < 0.7) continue;
-      const corner = (u, v) => [(i + u) * 14, 90, (k + v) * 14, (0.2 + u * 0.5) / 3, (9.2 + v * 0.5) / rows, 1.08, 1.08, 1.08];
+    const square = (x, y, z, size, r, g, b) => {
+      const corner = (u, v) => [x + u * size, y + v * size, z, (0.2 + u * 0.5) / 3, (9.2 + v * 0.5) / rows, r, g, b];
       for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) data.push(...corner(u, v));
+    };
+    const random = (i) => { const h = Math.sin(i * 12.9898) * 43758.5453; return h - Math.floor(h); };
+    square(112, 42, 120, 8, 1.25, 1.28, 1.35);
+    for (let i = 0; i < 220; i++) {
+      const b = 0.55 + random(i + 7) * 0.6;
+      square(-60 + random(i) * 270, 30 + random(i + 1000) * 95, 165, 0.25 + random(i + 3) * 0.3, b, b, b * 1.15);
     }
   }
 
@@ -90,10 +94,10 @@
     [gl.VERTEX_SHADER, `attribute vec3 p; attribute vec2 t; attribute vec3 c; uniform mat4 m; uniform vec3 eye;
       varying vec2 vt; varying vec3 vc; varying float d;
       void main() { gl_Position = m * vec4(p, 1.0); vt = t; vc = c; d = distance(p, eye); }`],
-    [gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D atlas; uniform float fog;
+    [gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D atlas; uniform float fog; uniform vec3 sky;
       varying vec2 vt; varying vec3 vc; varying float d;
       void main() { vec3 col = texture2D(atlas, vt).rgb * vc;
-      gl_FragColor = vec4(mix(col, vec3(.737, .871, 1.0), 1.0 - exp(-max(d - 30.0, 0.0) * fog)), 1.0); }`],
+      gl_FragColor = vec4(mix(col, sky, d > 100.0 ? 0.0 : 1.0 - exp(-max(d - 30.0, 0.0) * fog)), 1.0); }`],
   ]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
@@ -117,6 +121,7 @@
     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
   gl.enable(gl.DEPTH_TEST);
   const uniform = (n) => gl.getUniformLocation(program, n);
+  gl.uniform3fv(uniform('sky'), s.sky);
   gl.uniform1f(uniform('fog'), name === 'world' ? 0.0045 : 0);
 
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -150,7 +155,7 @@
     const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h);
-    gl.clearColor(0.55, 0.74, 0.98, 1);
+    gl.clearColor(...s.sky, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const eye = s.cam.slice(), look = s.look.slice();
     if (!still) {

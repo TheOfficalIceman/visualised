@@ -23,7 +23,7 @@ final class Draw {
     static final int MUTED = 0xFF929BAA;
     static final int OFF = 0xFF6B7484;
 
-    private static final FontDescription SANS =
+    static final FontDescription SANS =
             new FontDescription.Resource(Identifier.fromNamespaceAndPath("visualised_pvp", "sans"));
     private static final Identifier LOGO = Identifier.fromNamespaceAndPath("visualised_pvp", "textures/logo.png");
 

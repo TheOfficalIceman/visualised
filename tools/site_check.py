@@ -20,7 +20,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                                       "--ignore-gpu-blocklist"])
     for name, size in (("desk", (1280, 720)), ("phone", (390, 844))):
-        for slug in ("index", "download", "features"):
+        for slug in ("index", "download", "changelog", "features"):
             page = browser.new_page(viewport={"width": size[0], "height": size[1]})
             page.on("console", lambda m: m.type in ("warning", "error") and report.append(m.text))
             page.on("pageerror", lambda e: report.append(str(e)))

@@ -1,0 +1,23 @@
+name: launch-check
+# Downloads the game files the launcher would download, on each system, and runs that Java.
+on:
+  push:
+    branches: [main]
+    paths: ['launcher/lib/**', 'launcher/smoke.js', '.github/workflows/launch-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: node smoke.js
+        working-directory: launcher

@@ -57,7 +57,7 @@ public final class MenuScreen extends Screen {
         top = (height - h) / 2;
         search = new EditBox(font, left + SIDE + 14, top + 11, searchWidth() - 12, 12, Component.literal("Search"));
         search.setBordered(false);
-        search.setHint(Component.literal("Search modules").withColor(Draw.MUTED));
+        search.setHint(Component.literal("Search modules").withStyle(t -> t.withFont(Draw.SANS).withColor(Draw.MUTED & 0xFFFFFF)));
         search.setValue(query);
         search.setResponder(value -> {
             query = value;

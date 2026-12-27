@@ -2,23 +2,25 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Download | Visualised PvP</title>
 <meta name="description" content="Visualised PvP: Fabric mod and desktop launcher for Minecraft Java 1.21.11.">
-<link rel="preload" href="assets/chamber.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css"></head>
-<body class="chamber"><header><a class="logo" href="index.html"><svg class="v" viewBox="0 0 100 80" aria-hidden="true"><path fill="#36C5CE" d="M2 4h30l20 50-4 22z"/><path fill="#548BFF" d="M68 4h30L48 76l4-22z"/></svg> Visualised PvP</a></header>
-<main><section class="stage"><h1>Trial Chamber</h1><p>Choose your vault.</p>
+<body class="chamber"><header><nav class="nav" aria-label="Pages"><a class="logo" href="index.html"><img class="v" src="assets/logo.png" alt=""><span>Visualised PvP</span></a><div class="links"><a href="index.html" data-key="1">Home</a><a href="features.html" data-key="2">Features</a><a href="download.html" data-key="3" aria-current=page>Download</a><a href="changelog.html" data-key="4">Changelog</a><a href="about.html" data-key="5">About</a><a href="discord.html" data-key="6">Discord</a></div><a class="chat" href="https://discord.gg/F9qKKu3wYk" aria-label="Join our Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-6 4zM9 10.500h.01M15 10.500h.01"/></svg></a></nav></header>
+<main><section class="stage"><h1>Download Visualised PvP</h1>
+<p>Click the Trial Vault to get the mod, or the Ominous Vault to get the launcher.</p>
+<p class="lock">Downloads are password-locked. Ask for the password in <a href="https://discord.gg/F9qKKu3wYk">Visualised SMP</a>.</p>
 <div class="vaults">
-<button type="button" class="vault" id="get-mod"><img src="assets/vault.png" data-cube="vault_top,vault_front_off,vault_side_off" alt=""><span class="board"><b>Trial Vault</b><small>Get the mod</small></span></button>
-<button type="button" class="vault ominous" id="get-launcher"><img src="assets/ominous.png" data-cube="vault_top_ominous,vault_front_off_ominous,vault_side_off_ominous" alt=""><span class="board"><b>Ominous Vault</b><small>Get the launcher</small></span></button></div>
+<button type="button" class="vault" id="get-mod"><img src="assets/vault.png" data-cube="vault_top,vault_front_off,vault_side_off" alt=""><span><b>Trial Vault</b><small>Get the mod</small></span></button>
+<button type="button" class="vault ominous" id="get-launcher"><img src="assets/ominous.png" data-cube="vault_top_ominous,vault_front_off_ominous,vault_side_off_ominous" alt=""><span><b>Ominous Vault</b><small>Get the launcher</small></span></button></div>
 <p class="notice" id="notice" role="status"></p>
-<a class="back enter" href="index.html"><span class="board"><b>&#8249; Back</b></span></a></section>
-<dialog id="picker"><button type="button" class="close" aria-label="Close">&#215;</button><svg class="v" viewBox="0 0 100 80" aria-hidden="true"><path fill="#36C5CE" d="M2 4h30l20 50-4 22z"/><path fill="#548BFF" d="M68 4h30L48 76l4-22z"/></svg><h2>Visualised PvP</h2>
+<a class="button enter" href="index.html">Back</a></section>
+<dialog id="picker"><button type="button" class="close" aria-label="Close">&#215;</button><div class="brand"><img class="v" src="assets/logo.png" alt=""><h2>Visualised PvP</h2></div>
 <p>Choose your platform:</p><div class="platforms">
-<button type="button" data-os="mac"><b>macOS</b><small>.dmg installer</small></button>
-<button type="button" data-os="windows"><b>Windows</b><small>.exe installer</small></button></div>
+<button type="button" data-os="mac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H5zM2 19h20"/></svg><b>macOS</b><small>.dmg installer</small></button>
+<button type="button" data-os="windows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H4zM4 9h16M9 21h6M12 17v4"/></svg><b>Windows</b><small>.exe installer</small></button></div>
 <p class="notice" id="picker-notice" role="status"></p></dialog>
 <section class="files"><h2>All files</h2><p>Recommended for your device: <b id="os">checking</b>.</p>
 <div id="releases"><p>Loading releases from GitHub...</p></div>
 <h2>Requirements</h2>
 <p>Launcher: Windows 10 or 11 (64-bit), or macOS. Mod: Minecraft Java 1.21.11, Fabric Loader 0.18.1 or newer, Fabric API.</p></section>
 <script src="download.js"></script></main>
-<footer>By TopPlugins - CryVux · <a href="fps.html">FPS Optimization</a> · <a href="screenshots.html">Screenshots</a> · <a href="faq.html">FAQ</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a><p>NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Block and item textures belong to Mojang and are loaded from the minecraft-assets mirror.</p></footer><nav class="hotbar" aria-label="Pages"><a href="index.html" data-key="1"><img src="assets/ic_grass.png" data-cube=grass_block_top,grass_block_side alt=""><span>Home</span></a><a href="features.html" data-key="2"><img src="assets/ic_bulb.png" data-item=spyglass alt=""><span>Features</span></a><a href="download.html" data-key="3" aria-current=page><img src="assets/ic_copper.png" data-item=trial_key alt=""><span>Download</span></a><a href="changelog.html" data-key="4"><img src="assets/ic_log.png" data-item=writable_book alt=""><span>Changelog</span></a><a href="about.html" data-key="5"><img src="assets/ic_patina.png" data-item=compass_00 alt=""><span>About</span></a><a href="discord.html" data-key="6"><img src="assets/ic_soul.png" data-item=ominous_trial_key alt=""><span>Discord</span></a></nav><script src="enter.js"></script><script src="textures.js"></script><script src="world3d.js"></script></body></html>
+<footer>By TopPlugins - CryVux · <a href="fps.html">FPS Optimization</a> · <a href="screenshots.html">Screenshots</a> · <a href="faq.html">FAQ</a> · <a href="security.html">Security</a> · <a href="privacy.html">Privacy</a><p>NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Block and item textures belong to Mojang and are loaded from the minecraft-assets mirror.</p></footer><script src="enter.js"></script><script src="textures.js"></script><script src="world3d.js"></script></body></html>
