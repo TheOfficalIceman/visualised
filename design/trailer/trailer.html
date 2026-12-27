@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face { font-family: Sans; src: url(../../website/assets/sans.ttf); font-weight: 400 600; }
+@font-face { font-family: Sans; src: url(../../website/assets/sans-bold.ttf); font-weight: 700 900; }
+@font-face { font-family: Display; src: url(../../website/assets/display.ttf); }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0d1018; color: #f1f3f7; font-family: Sans, sans-serif; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.bg { position: absolute; inset: -60px; background-size: cover; background-position: center; }
+.shade { position: absolute; inset: 0; background: radial-gradient(75% 75% at 50% 45%, #0d101866, #0d1018f0); }
+.a { position: absolute; left: 0; right: 0; text-align: center; }
+h1 { font: 400 150px/1.1 Display; margin: 0; }
+h2 { font: 400 76px/1.15 Display; margin: 0; }
+.en { font-size: 44px; font-weight: 600; color: #c8cfdc; }
+.ar { font-size: 38px; color: #36c5ce; margin-top: 8px; direction: rtl; }
+.shot { position: absolute; left: 340px; top: 270px; width: 1240px; border-radius: 30px; border: 3px solid #36c5ce88; box-shadow: 0 40px 120px -20px #36c5ce99, 0 30px 60px #000c; }
+.logo { display: block; margin: 0 auto; filter: drop-shadow(0 0 50px #36c5cecc); }
+.pill { display: inline-block; padding: 18px 44px; border-radius: 999px; background: linear-gradient(135deg, #52e4ee, #36c5ce 50%, #548bff); color: #06131a; font-weight: 800; font-size: 46px; }
+#wipe { position: absolute; top: -200px; bottom: -200px; width: 700px; background: linear-gradient(90deg, transparent, #36c5ce, #548bff, transparent); transform: skewX(-18deg); }
+.spark { position: absolute; border-radius: 50%; background: #9ff3ff; }
+.lang { position: absolute; left: 0; right: 0; font-size: 36px; color: #c8cfdc; }
+</style><body><div id="stage"></div><div id="sparks"></div><div id="wipe"></div><script>
+const W = '../../website/assets/';
+const feature = (img, title, en, ar, chamber) => ({ bg: chamber ? 'chamber' : 'world', html:
+  `<div class="a" style="top:45px" data-in=".1"><h2>${title}</h2><div class="ar">${ar}</div></div><img class="shot" data-shot src="${W}shots/${img}.png">
+   <div class="a" style="top:975px" data-in=".35"><span class="en">${en}</span></div>` });
+const SCENES = [
+  [0, 5, { bg: 'world', html: `<div class="a" style="top:110px" data-pop=".3"><img class="logo" src="${W}logo.png" width="400"></div>
+    <div class="a" style="top:540px" data-in="1.1"><h1>Visualised PvP</h1></div>
+    <div class="a" style="top:740px" data-in="1.7"><div class="en">Your PvP experience, your way.</div><div class="ar">تجربة القتال، على طريقتك</div></div>
+    <div class="a" style="top:970px; font-size:30px" data-in="2.4">By TopPlugins - CryVux</div>` }],
+  [5, 10, feature('menu', '123 modules', 'Press Right Shift', 'أكثر من ١٢٠ إضافة', true)],
+  [10, 14, feature('settings', 'Make it yours', 'Colours, size, opacity, layout', 'خصص كل شيء', false)],
+  [14, 19, feature('launcher', 'One Play button', 'Sets up Fabric and the client', 'زر تشغيل واحد', true)],
+  [19, 23, { bg: 'chamber', html: `<div class="a" style="top:110px" data-in=".1"><h2>Open a vault</h2><div class="ar">افتح الخزنة</div></div>
+    <div style="position:absolute;left:330px;top:300px;width:520px;text-align:center" data-pop=".4"><img src="${W}vault.png" height="500" style="filter:drop-shadow(0 0 60px #ffaa46);image-rendering:pixelated"><div class="en" style="margin-top:30px">Trial Vault: the mod</div><div class="ar">المود</div></div>
+    <div style="position:absolute;left:1070px;top:300px;width:520px;text-align:center" data-pop=".8"><img src="${W}ominous.png" height="500" style="filter:drop-shadow(0 0 60px #a98bff);image-rendering:pixelated"><div class="en" style="margin-top:30px">Ominous Vault: the launcher</div><div class="ar">اللانشر</div></div>` }],
+  [23, 31, { bg: 'world', html: `<div class="a" style="top:50px" data-pop=".2"><img class="logo" src="${W}logo.png" width="220"></div>
+    <div class="a" style="top:300px" data-in=".5"><h2>Join Visualised SMP<br>to get the client and mod</h2></div>
+    <div class="a" style="top:520px" data-pop="1.2"><span class="pill">discord.gg/F9qKKu3wYk</span></div>
+    <div class="lang" style="top:670px;text-align:center;direction:rtl" data-in="1.9">انضم إلى <bdi>Visualised SMP</bdi> للحصول على العميل والمود</div>
+    <div class="lang" style="top:735px;text-align:center" data-in="2.2">Rejoins Visualised SMP pour obtenir le client et le mod</div>
+    <div class="lang" style="top:800px;text-align:center" data-in="2.5">Únete a Visualised SMP para conseguir el cliente y el mod</div>
+    <div class="lang" style="top:865px;text-align:center" data-in="2.8">Tritt Visualised SMP bei, um Client und Mod zu bekommen</div>
+    <div class="a" style="top:980px; font-size:28px" data-in="3.2">By TopPlugins - CryVux</div>` }],
+];
+const stage = document.getElementById('stage');
+const nodes = SCENES.map(([, , s]) => {
+  const d = document.createElement('div');
+  d.className = 'scene';
+  d.innerHTML = `<div class="bg" style="background-image:url(${W}${s.bg}.jpg)"></div><div class="shade"></div>${s.html}`;
+  stage.append(d);
+  return d;
+});
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const out = (x) => 1 - (1 - clamp(x)) ** 3;
+const back = (x) => { x = clamp(x) - 1; return 1 + 2.7 * x ** 3 + 1.7 * x ** 2; };
+const sparks = Array.from({ length: 70 }, (_, i) => {
+  const s = document.createElement('i');
+  s.className = 'spark';
+  document.getElementById('sparks').append(s);
+  const r = (n) => { const h = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return h - Math.floor(h); };
+  return { s, x: r(1) * 1920, y: r(2) * 1080, v: 20 + r(3) * 60, size: 2 + r(4) * 5 };
+});
+window.render = (t) => {
+  SCENES.forEach(([from, to], i) => {
+    const d = nodes[i];
+    const on = t >= from && t < to + .4;
+    d.style.display = on ? 'block' : 'none';
+    if (!on) return;
+    const k = t - from;
+    d.style.opacity = i === 0 ? 1 : clamp(k / .4);
+    d.style.zIndex = i;
+    d.querySelector('.bg').style.transform = `scale(${1 + .012 * k}) translateX(${(i % 2 ? 1 : -1) * k * 5}px)`;
+    for (const e of d.querySelectorAll('[data-in]')) {
+      const p = out((k - e.dataset.in) / .6);
+      e.style.opacity = p;
+      e.style.transform = `translateY(${(1 - p) * 60}px)`;
+    }
+    for (const e of d.querySelectorAll('[data-pop]')) {
+      const q = (k - e.dataset.pop) / .7;
+      e.style.opacity = clamp(q * 2);
+      e.style.transform = `scale(${.4 + .6 * back(q)}) translateY(${Math.sin(k * 2) * 8}px)`;
+    }
+    const shot = d.querySelector('[data-shot]');
+    if (shot) {
+      const p = out(k / 1.1);
+      shot.style.transform = `perspective(2200px) translateY(${(1 - p) * 500}px) rotateX(${(1 - p) * 35 + 3}deg) rotateY(${(i % 2 ? -1 : 1) * (9 - k * 3)}deg) scale(${.94 + .012 * k})`;
+      // The launcher picture is a different shape from the game's screenshots.
+      if (shot.naturalHeight / shot.naturalWidth > .6) { shot.style.width = '1060px'; shot.style.left = '430px'; shot.style.top = '230px'; }
+    }
+  });
+  const cut = SCENES.slice(1).map((s) => s[0]).find((c) => Math.abs(t - c) < .35);
+  const wipe = document.getElementById('wipe');
+  wipe.style.display = cut ? 'block' : 'none';
+  wipe.style.zIndex = 50;
+  if (cut) wipe.style.left = `${-900 + ((t - cut + .35) / .7) * 3000}px`;
+  document.getElementById('sparks').style.cssText = 'position:relative;z-index:40';
+  for (const p of sparks) p.s.style.cssText = `left:${p.x}px;top:${(p.y - t * p.v + 10800) % 1080}px;width:${p.size}px;height:${p.size}px;opacity:${.15 + .35 * Math.abs(Math.sin(t * 2 + p.x))}`;
+};
+</script>
