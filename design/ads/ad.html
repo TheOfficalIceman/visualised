@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face { font-family: Sans; src: url(../../website/assets/sans.ttf); font-weight: 400 600; }
+@font-face { font-family: Sans; src: url(../../website/assets/sans-bold.ttf); font-weight: 700 900; }
+@font-face { font-family: Display; src: url(../../website/assets/display.ttf); }
+@font-face { font-family: Cairo; src: url("file:///usr/share/fonts/truetype/google-fonts/ofl/cairo/Cairo[slnt,wght].ttf"); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0d1018; color: #f1f3f7; font-family: Sans, sans-serif; text-align: center; }
+.scene, .bg, .shade { position: absolute; inset: 0; overflow: hidden; }
+.bg { background-size: cover; background-position: center; }
+.shade { background: linear-gradient(#0d1018cc, #0d101855 40%, #0d1018ee); }
+/* Text stays clear of TikTok's buttons on the right and its caption at the bottom. */
+.a { position: absolute; left: 70px; width: 880px; }
+h1 { font: 400 96px/1.18 Display; margin: 0; text-wrap: balance; text-shadow: 0 6px 30px #000; }
+[dir=rtl] h1, [dir=rtl] .cap, [dir=rtl] .pill { font-family: Cairo, sans-serif; font-weight: 800; }
+.cap { display: inline-block; padding: 16px 30px; border-radius: 26px; background: #0d1018e6; border: 3px solid #36c5ce; font-size: 46px; font-weight: 800; line-height: 1.35; text-wrap: balance; }
+.card { position: absolute; left: 40px; width: 1000px; height: 565px; top: 610px; overflow: hidden; border-radius: 34px; border: 4px solid #36c5ce; box-shadow: 0 40px 110px -20px #36c5ceaa; }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.logo { filter: drop-shadow(0 0 60px #36c5ce); }
+.pill { display: inline-block; padding: 24px 46px; border-radius: 999px; background: linear-gradient(135deg, #52e4ee, #36c5ce 50%, #548bff); color: #06131a; font-weight: 800; font-size: 50px; direction: ltr; }
+#flash { position: absolute; inset: 0; background: #9ff3ff; z-index: 9; }
+</style><body><div id="stage"></div><div id="flash"></div><script>
+const W = '../../website/assets/';
+window.setup = (ad, scenes) => {
+  document.body.dir = ad.rtl ? 'rtl' : 'ltr';
+  const head = (i, top = 270) => `<div class="a" style="top:${top}px" data-pop="0"><h1>${ad.heads[i]}</h1></div>`;
+  const cap = (i) => `<div class="a" style="top:1290px" data-in=".1"><span class="cap">${ad.caps[i]}</span></div>`;
+  const card = (name, x, y) => `<div class="card" data-card><img src="${W}shots/${name}.png" data-zoom style="transform-origin:${x}% ${y}%"></div>`;
+  const logo = (top, size) => `<div class="a" style="top:${top}px" data-pop=".05"><img class="logo" src="${W}logo.png" width="${size}"></div>`;
+  const bodies = [
+    ['world', `<div class="a" style="top:560px" data-pop="0"><h1 style="font-size:128px">${ad.heads[0]}</h1></div>` + cap(0)],
+    ['chamber', logo(420, 520) + head(1, 1010) + cap(1)],
+    ['chamber', head(2) + card('menu', 60, 40) + cap(2)],
+    ['world', head(3) + card('settings', 55, 45) + cap(3)],
+    ['chamber', head(4) + card('launcher', 55, 35) + cap(4)],
+    ['world', logo(200, 330) + head(5, 610) + `<div class="a" style="top:1020px" data-pop=".5"><span class="pill">discord.gg/F9qKKu3wYk</span></div>` + cap(5) +
+      `<div class="a" style="top:1640px;font-size:26px;color:#929baa" dir="ltr">By TopPlugins - CryVux<br>Not affiliated with Mojang or Microsoft</div>`],
+  ];
+  const stage = document.getElementById('stage');
+  const nodes = bodies.map(([bg, html], i) => {
+    const d = document.createElement('div');
+    d.className = 'scene';
+    d.style.zIndex = i;
+    d.innerHTML = `<div class="bg" style="background-image:url(${W}${bg}.jpg)"></div><div class="shade"></div>${html}`;
+    stage.append(d);
+    return d;
+  });
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const out = (x) => 1 - (1 - clamp(x)) ** 3;
+  const back = (x) => { x = clamp(x) - 1; return 1 + 2.7 * x ** 3 + 1.7 * x ** 2; };
+  window.render = (t) => {
+    let flash = 0;
+    scenes.forEach(([from, to], i) => {
+      const d = nodes[i];
+      const on = t >= from && t < to;
+      d.style.display = on ? 'block' : 'none';
+      if (!on) return;
+      const k = t - from;
+      if (i) flash = Math.max(0, .5 - k * 4);
+      d.querySelector('.bg').style.transform = `scale(${1.05 + .03 * k})`;
+      for (const e of d.querySelectorAll('[data-pop]')) {
+        const q = (k - e.dataset.pop) / .45;
+        // The first frame is what people scroll past, so the hook is readable from the start.
+        e.style.opacity = i ? clamp(q * 2.5) : 1;
+        e.style.transform = `scale(${i ? .5 + .5 * back(q) : 1 + .04 * Math.sin(k * 4)})`;
+      }
+      for (const e of d.querySelectorAll('[data-in]')) {
+        const p = out((k - e.dataset.in) / .35);
+        e.style.opacity = i ? p : 1;
+        e.style.transform = i ? `translateY(${(1 - p) * 70}px)` : 'none';
+      }
+      const c = d.querySelector('[data-card]');
+      if (c) {
+        const p = out(k / .6);
+        c.style.transform = `perspective(1800px) translateX(${(1 - p) * (i % 2 ? -1100 : 1100)}px) rotateY(${(i % 2 ? 1 : -1) * 5}deg)`;
+        d.querySelector('[data-zoom]').style.transform = `scale(${1 + .09 * clamp(k / (to - from))})`;
+      }
+    });
+    document.getElementById('flash').style.opacity = flash;
+  };
+};
+</script>
