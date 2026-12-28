@@ -44,6 +44,9 @@ public class PreviewTest implements FabricClientGameTest {
         context.setScreen(MenuScreen::new);
         context.waitTicks(10);
         context.takeScreenshot("7-ominous-theme");
+        context.setScreen(() -> new MenuScreen().show(Modules.ANIM_TOTEM));
+        context.waitTicks(20);
+        context.takeScreenshot("8-animations");
         context.setScreen(TitleScreen::new);
     }
 }

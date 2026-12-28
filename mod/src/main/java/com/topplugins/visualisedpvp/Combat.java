@@ -29,6 +29,7 @@ public final class Combat {
     static void attack(Minecraft client, Entity target) {
         if (!(target instanceof LivingEntity) || client.player == null) return;
         attacks++;
+        HudAnim.hit();
         combo = combo() + 1;
         lastAttack = System.currentTimeMillis();
         Module particles = Modules.HIT_PARTICLES;
@@ -63,8 +64,12 @@ public final class Combat {
 
     public static void totemPopped(Minecraft client, Entity entity) {
         if (!(entity instanceof Player)) return;
-        if (entity == client.player) ownPops++;
-        else otherPops++;
+        if (entity == client.player) {
+            ownPops++;
+            HudAnim.pop();
+        } else {
+            otherPops++;
+        }
         if (Modules.POP_SOUND.enabled() && client.player != null) {
             client.player.playSound(SoundEvents.PLAYER_LEVELUP, (float) Modules.POP_SOUND.get("volume"), 1.4f);
         }

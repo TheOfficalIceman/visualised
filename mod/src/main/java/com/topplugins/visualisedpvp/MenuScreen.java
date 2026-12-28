@@ -24,7 +24,8 @@ public final class MenuScreen extends Screen {
             0xFFFFE14D, 0xFFFF9838, 0xFFFF5555, 0xFFD26EFF};
 
     private static final Item[] ICONS = {Items.NETHER_STAR, Items.MAP, Items.DIAMOND_SWORD, Items.COMPASS,
-            Items.ENDER_EYE, Items.TOTEM_OF_UNDYING, Items.REDSTONE};
+            Items.ENDER_EYE, Items.TOTEM_OF_UNDYING, Items.REDSTONE,
+            Items.FIREWORK_ROCKET};
 
     private static String category = "All";
     private String query = "";
@@ -37,6 +38,10 @@ public final class MenuScreen extends Screen {
     private int w;
     private int h;
     private EditBox search;
+    private long opened;
+    /** When the card list or settings page last changed, for the slide in. */
+    private long changed = System.currentTimeMillis();
+    private Object page;
 
     public MenuScreen() {
         super(Component.literal("Visualised PvP"));
@@ -65,6 +70,32 @@ public final class MenuScreen extends Screen {
             open = null;
         });
         addRenderableWidget(search);
+        if (opened == 0) opened = System.currentTimeMillis();
+    }
+
+    private static boolean animated(String flag) {
+        return Anim.on(Modules.ANIM_GUI) && Modules.ANIM_GUI.flag(flag);
+    }
+
+    /** Moves the whole window while it opens. Clicks use the final position. */
+    private void openTransform(GuiGraphics g) {
+        if (!Anim.on(Modules.ANIM_GUI)) return;
+        int style = Modules.ANIM_GUI.pick("open");
+        float t = Anim.since(opened, .28f);
+        if (style == 4 || t >= 1) return;
+        float left = 1 - Anim.back(t);
+        if (style == 0) {
+            float s = 1 - .18f * left;
+            g.pose().translate(width / 2f, height / 2f);
+            g.pose().scale(s, s);
+            g.pose().translate(-width / 2f, -height / 2f);
+        } else if (style == 1) {
+            g.pose().translate(0, height * .5f * left);
+        } else if (style == 2) {
+            g.pose().translate(0, -height * .5f * left);
+        } else {
+            g.pose().translate(-width * .5f * left, 0);
+        }
     }
 
     private List<Module> visible() {
@@ -116,6 +147,13 @@ public final class MenuScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         Draw.theme();
+        Object now = open != null ? open : category + "/" + query;
+        if (!now.equals(page)) {
+            if (page != null) changed = System.currentTimeMillis();
+            page = now;
+        }
+        g.pose().pushMatrix();
+        openTransform(g);
         Draw.plate(g, left, top, w, h);
         sidebar(g, mouseX, mouseY);
         Draw.box(g, left + SIDE + 6, top + 7, searchWidth(), 18, Draw.BORDER, Draw.PANEL);
@@ -125,23 +163,44 @@ public final class MenuScreen extends Screen {
         button(g, "-", left + w - 17, 11, mouseX, mouseY, false);
 
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
+        // Drawing follows a gliding copy of the scroll position; clicks use the real one.
+        int target = scroll;
+        if (animated("scroll")) scroll = Math.round(Anim.to("menu.scroll", target, target, 18));
         g.enableScissor(left + SIDE, bodyTop(), left + w, bodyTop() + bodyHeight());
-        if (open == null) cards(g, mouseX, mouseY);
-        else settings(g, mouseX, mouseY);
+        if (open == null) {
+            cards(g, mouseX, mouseY);
+        } else {
+            float in = animated("cards") ? Anim.back(Anim.since(changed, .25f)) : 1;
+            g.pose().pushMatrix();
+            g.pose().translate((1 - in) * 60, 0);
+            settings(g, mouseX, mouseY);
+            g.pose().popMatrix();
+        }
         g.disableScissor();
+        scroll = target;
         super.render(g, mouseX, mouseY, delta);
+        g.pose().popMatrix();
     }
 
     private void sidebar(GuiGraphics g, int mouseX, int mouseY) {
         Draw.rounded(g, left + 4, top + 4, SIDE - 6, h - 8, 10, Draw.SIDE);
-        Draw.logo(g, left + 9, top + 9, 20);
+        float breathe = animated("title") ? 1 + .05f * Anim.wave(3) : 1;
+        g.pose().pushMatrix();
+        g.pose().translate(left + 19, top + 19);
+        g.pose().scale(breathe, breathe);
+        Draw.logo(g, -10, -10, 20);
+        g.pose().popMatrix();
         Draw.text(g, font, "Visualised", left + 33, top + 10, Draw.TEXT, false);
         Draw.text(g, font, "PvP", left + 33, top + 20, Draw.ACCENT, false);
         for (int i = 0; i < Modules.CATEGORIES.length; i++) {
             boolean active = Modules.CATEGORIES[i].equals(category) && query.isEmpty();
             boolean hover = Draw.inside(mouseX, mouseY, left + 8, navY(i), SIDE - 14, navStep() - 2);
             if (active || hover) Draw.rounded(g, left + 8, navY(i), SIDE - 14, navStep() - 2, 7, active ? Draw.HOVER : Draw.CARD);
-            if (active) Draw.rounded(g, left + 8, navY(i) + 4, 2, navStep() - 10, 1, Draw.ACCENT);
+            if (active) {
+                int bar = navY(i);
+                if (animated("hover")) bar = Math.round(Anim.to("menu.nav", bar, bar, 16));
+                Draw.rounded(g, left + 8, bar + 4, 2, navStep() - 10, 1, Draw.ACCENT);
+            }
             g.pose().pushMatrix();
             g.pose().translate(left + 14, navY(i) + (navStep() - 14) / 2f);
             g.pose().scale(.75f, .75f);
@@ -160,7 +219,9 @@ public final class MenuScreen extends Screen {
 
     private void button(GuiGraphics g, String label, int x, int width, int mouseX, int mouseY, boolean primary) {
         boolean hover = Draw.inside(mouseX, mouseY, x, top + 7, width, 18);
-        int fill = primary ? hover ? Draw.BRIGHT : Draw.ACCENT : hover ? Draw.HOVER : Draw.CARD;
+        float t = hover ? 1 : 0;
+        if (animated("hover")) t = Anim.to("button." + x, t, t, 16);
+        int fill = primary ? Anim.mix(Draw.ACCENT, Draw.BRIGHT, t) : Anim.mix(Draw.CARD, Draw.HOVER, t);
         Draw.rounded(g, x, top + 7, width, 18, 9, fill);
         Draw.text(g, font, label, x + (width - Draw.width(font, label) + 1) / 2, top + 12, primary ? Draw.SIDE : Draw.TEXT, false);
     }
@@ -183,10 +244,22 @@ public final class MenuScreen extends Screen {
             if (y + cardH() < bodyTop() || y > bodyTop() + bodyHeight()) continue;
             boolean hover = Draw.inside(mouseX, mouseY, x, y, cw, cardH());
             boolean on = m.enabled();
-            Draw.box(g, x, y, cw, cardH(), hover ? Draw.ACCENT : on ? Draw.HOVER : Draw.CARD, hover ? Draw.HOVER : Draw.CARD);
+            float lit = hover ? 1 : 0;
+            if (animated("hover")) lit = Anim.to("card." + m.id, lit, 0, 16);
+            g.pose().pushMatrix();
+            if (animated("cards")) {
+                // Each card starts a little after the one before it.
+                long start = changed + (long) (Math.min(i, 14) * 25 / Anim.speed());
+                float in = Anim.back(Anim.since(start, .25f));
+                g.pose().translate(0, (1 - in) * 24);
+            }
+            g.pose().translate(0, -lit);
+            Draw.box(g, x, y, cw, cardH(), Anim.mix(on ? Draw.HOVER : Draw.CARD, Draw.ACCENT, lit),
+                    Anim.mix(Draw.CARD, Draw.HOVER, lit));
             Draw.text(g, font, Draw.fit(font, m.name, cw - 36), x + 8, y + 8, on ? Draw.TEXT : Draw.MUTED, false);
             if (cardH() > 24) Draw.text(g, font, Draw.fit(font, m.description, cw - 16), x + 8, y + 22, Draw.OFF, false);
-            Draw.toggle(g, x + cw - 26, y + 6, on);
+            Draw.toggle(g, x + cw - 26, y + 6, on, "switch." + m.id);
+            g.pose().popMatrix();
         }
         if (list.isEmpty()) Draw.text(g, font, "No module matches", left + SIDE + 12, bodyTop() + 8, Draw.MUTED, false);
     }
@@ -206,13 +279,13 @@ public final class MenuScreen extends Screen {
         Draw.text(g, font, Draw.fit(font, open.name, w - SIDE - 190), x + 46, y + 6, Draw.TEXT, false);
         Draw.text(g, font, "Reset", left + w - 74, y + 6, Draw.MUTED, false);
         if (open.hud) Draw.text(g, font, "Style all", left + w - 134, y + 6, Draw.MUTED, false);
-        Draw.toggle(g, left + w - 30, y + 4, open.enabled());
+        Draw.toggle(g, left + w - 30, y + 4, open.enabled(), "switch." + open.id);
         y += 26;
         for (Module.Setting s : open.settings) {
             Draw.rounded(g, x, y, w - SIDE - 12, ROW_H - 3, 7, Draw.CARD);
             Draw.text(g, font, s.name(), x + 8, y + 7, Draw.TEXT, false);
             if (s.kind() == Module.Kind.TOGGLE) {
-                Draw.toggle(g, left + w - 32, y + 5, open.flag(s.id()));
+                Draw.toggle(g, left + w - 32, y + 5, open.flag(s.id()), "switch." + open.id + "." + s.id());
             } else if (s.kind() == Module.Kind.SLIDER) {
                 double t = (open.get(s.id()) - s.min()) / (s.max() - s.min());
                 int sx = sliderX();

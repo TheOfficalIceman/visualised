@@ -95,10 +95,17 @@ public final class VisualisedPvp implements ClientModInitializer {
 
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof TitleScreen) {
+                long shown = System.currentTimeMillis();
                 ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) -> {
+                    boolean moving = Anim.on(Modules.ANIM_GUI) && Modules.ANIM_GUI.flag("title");
+                    float in = moving ? Anim.back(Anim.since(shown, .6f)) : 1;
+                    graphics.pose().pushMatrix();
+                    graphics.pose().translate((1 - in) * -140, 0);
                     Draw.logo(graphics, 4, 4, 24);
                     Draw.text(graphics, client.font, "Visualised PvP", 32, 7, Draw.TEXT, true);
-                    Draw.text(graphics, client.font, CREDIT, 32, 18, Draw.ACCENT, true);
+                    Draw.text(graphics, client.font, CREDIT, 32, 18,
+                            moving ? Anim.mix(Draw.ACCENT, Draw.BRIGHT, Anim.wave(3) * .5f + .5f) : Draw.ACCENT, true);
+                    graphics.pose().popMatrix();
                 });
             }
         });

@@ -35,6 +35,7 @@ final class Hud {
         for (Module m : Modules.ALL) {
             if (m.hud && m.enabled()) draw(g, client, m, false);
         }
+        HudAnim.render(g, client);
     }
 
     /** Full screen effects, drawn under the HUD modules. */
@@ -42,8 +43,12 @@ final class Hud {
         int w = g.guiWidth();
         int h = g.guiHeight();
         Module tint = Modules.HEALTH_TINT;
-        if (tint.enabled() && client.player.getHealth() <= tint.get("health") * 2) {
-            int alpha = (int) (tint.get("strength") * 120);
+        boolean smooth = Anim.on(Modules.ANIM_HUD) && Modules.ANIM_HUD.flag("screen");
+        boolean low = tint.enabled() && client.player.getHealth() <= tint.get("health") * 2;
+        float shown = smooth ? Anim.to("tint", low ? 1 : 0, 0, 8) : low ? 1 : 0;
+        if (shown > .02f) {
+            float beat = smooth ? .85f + .15f * Anim.wave(1) : 1;
+            int alpha = (int) (tint.get("strength") * 120 * shown * beat);
             for (int i = 0; i < 12; i++) {
                 int colour = alpha * (12 - i) / 12 << 24 | 0xB01010;
                 int d = i * 3;
@@ -53,8 +58,10 @@ final class Hud {
                 g.fill(w - d - 3, d + 3, w - d, h - d - 3, colour);
             }
         }
-        if (Modules.CINEMA.enabled()) {
-            int bar = (int) (h * Modules.CINEMA.get("size") / 100);
+        boolean cinema = Modules.CINEMA.enabled();
+        float bars = smooth ? Anim.to("cinema", cinema ? 1 : 0, 0, 6) : cinema ? 1 : 0;
+        if (bars > .01f) {
+            int bar = Math.round((float) (h * Modules.CINEMA.get("size") / 100) * bars);
             g.fill(0, 0, w, bar, 0xFF000000);
             g.fill(0, h - bar, w, h, 0xFF000000);
         }
@@ -66,7 +73,14 @@ final class Hud {
         float scale = (float) m.get("scale");
         g.pose().pushMatrix();
         // Keep modules on screen after a resolution change.
-        g.pose().translate(Math.min(state.x, g.guiWidth() - 16), Math.min(state.y, g.guiHeight() - 10));
+        float x = Math.min(state.x, g.guiWidth() - 16);
+        float y = Math.min(state.y, g.guiHeight() - 10);
+        if (!preview && Anim.on(Modules.ANIM_HUD) && Modules.ANIM_HUD.flag("enter")) {
+            // Comes in from the nearer side when first shown.
+            float in = Anim.to("hud." + m.id, 1, 0, 9);
+            x += (1 - in) * (x < g.guiWidth() / 2f ? -90 : 90);
+        }
+        g.pose().translate(x, y);
         g.pose().scale(scale, scale);
         int[] size = content(g, client, m, preview);
         g.pose().popMatrix();
@@ -164,7 +178,18 @@ final class Hud {
             if (count(p, Items.TOTEM_OF_UNDYING) < m.get("totems")) out.add("LOW TOTEMS");
             if (out.isEmpty() && preview) out.add("LOW HEALTH");
         }
-        return lines(g, client, m, out, colour);
+        if (preview || out.isEmpty()) return lines(g, client, m, out, colour);
+        float grow = HudAnim.bump(m, out.get(0));
+        if (m == Modules.WARNINGS && Anim.on(Modules.ANIM_HUD) && Modules.ANIM_HUD.flag("warn")) {
+            float beat = Anim.wave(.7f);
+            colour = Anim.mix(0xFFFF5555, 0xFFFFD0D0, beat * .5f + .5f);
+            grow *= 1 + .06f * beat * Anim.bounce();
+        }
+        g.pose().pushMatrix();
+        g.pose().scale(grow, grow);
+        int[] size = lines(g, client, m, out, colour);
+        g.pose().popMatrix();
+        return size;
     }
 
     private static void cooldown(List<String> out, Minecraft client, LocalPlayer p, String label, Item item) {
@@ -187,9 +212,17 @@ final class Hud {
     private static void key(GuiGraphics g, Minecraft client, Module m, String label, boolean down,
             int x, int y, int w, int colour) {
         int alpha = (int) (m.get("opacity") * 255);
-        Draw.round(g, x, y, w, 18, down ? m.argb("pressed") : alpha << 24 | 0x0F131C);
+        float t = down ? 1 : 0;
+        if (Anim.on(Modules.ANIM_HUD) && Modules.ANIM_HUD.flag("keys")) t = Anim.to("key." + label, t, t, down ? 40 : 12);
+        g.pose().pushMatrix();
+        g.pose().translate(x + w / 2f, y + 9);
+        float shrink = 1 - .08f * t * Anim.bounce();
+        g.pose().scale(shrink, shrink);
+        g.pose().translate(-(x + w / 2f), -(y + 9));
+        Draw.round(g, x, y, w, 18, Anim.mix(alpha << 24 | 0x0F131C, m.argb("pressed"), t));
         Draw.text(g, client.font, label, x + (w - Draw.width(client.font, label)) / 2, y + 5,
-                down ? 0xFF0F131C : colour, false);
+                Anim.mix(colour, 0xFF0F131C, t), false);
+        g.pose().popMatrix();
     }
 
     private static int[] keys(GuiGraphics g, Minecraft client, Module m, int colour) {
@@ -282,11 +315,15 @@ final class Hud {
         int cx = g.guiWidth() / 2;
         int cy = g.guiHeight() / 2;
         int len = (int) m.get("length");
-        int gap = (int) m.get("gap");
+        int gap = (int) m.get("gap") + HudAnim.bloom();
         int t = (int) m.get("thickness");
         int colour = m.flag("chroma") ? Draw.chroma() : m.argb("color");
         int a = -t / 2;
         int shape = m.pick("shape");
+        g.pose().pushMatrix();
+        g.pose().translate(cx + .5f, cy + .5f);
+        g.pose().rotate(HudAnim.spin());
+        g.pose().translate(-cx - .5f, -cy - .5f);
         if (shape == 0 || shape == 1) {
             bar(g, m, cx - gap - len, cy + a, len, t, colour);
             bar(g, m, cx + gap + 1, cy + a, len, t, colour);
@@ -300,6 +337,7 @@ final class Hud {
             bar(g, m, cx + r + 1 - t, cy - r + t, t, r * 2 + 1 - t * 2, colour);
         }
         if (shape == 2 || m.flag("dot")) bar(g, m, cx + a, cy + a, t, t, colour);
+        g.pose().popMatrix();
     }
 
     private static void bar(GuiGraphics g, Module m, int x, int y, int w, int h, int colour) {

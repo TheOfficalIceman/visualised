@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.6.0 (not yet released)
+- Mod: Animations section with presets for menus, HUD, items, eating, shield, totems, crosshair and a hit marker
 - New rounded look with the V logo for the mod, launcher and website
 - Mod: sidebar menu, smooth font, title screen branding, 18 more readouts
 - Launcher: Play button, Microsoft sign-in and direct launch (needs a Mojang-approved app ID)

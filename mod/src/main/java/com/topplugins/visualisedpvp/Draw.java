@@ -134,6 +134,14 @@ final class Draw {
         rounded(g, on ? x + 10 : x + 1, y + 1, 9, 9, 5, on ? 0xFFFFFFFF : MUTED);
     }
 
+    /** A switch whose knob slides; the key keeps each switch's own position. */
+    static void toggle(GuiGraphics g, int x, int y, boolean on, String key) {
+        float end = on ? 1 : 0;
+        float t = Anim.on(Modules.ANIM_GUI) && Modules.ANIM_GUI.flag("switches") ? Anim.to(key, end, end, 18) : end;
+        rounded(g, x, y, 20, 11, 6, Anim.mix(BORDER, ACCENT, t));
+        rounded(g, x + 1 + Math.round(9 * t), y + 1, 9, 9, 5, Anim.mix(MUTED, 0xFFFFFFFF, t));
+    }
+
     static boolean inside(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }

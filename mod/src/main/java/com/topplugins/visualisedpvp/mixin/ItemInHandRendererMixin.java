@@ -18,7 +18,10 @@ public class ItemInHandRendererMixin {
     private void visualisedPvp$size(LivingEntity entity, ItemStack stack, ItemDisplayContext context, PoseStack pose,
             SubmitNodeCollector collector, int light, CallbackInfo ci) {
         pose.pushPose();
-        if (context.firstPerson()) ItemTweaks.apply(pose, stack);
+        if (context.firstPerson()) {
+            ItemTweaks.apply(pose, stack);
+            ItemTweaks.animate(pose, stack, entity, context);
+        }
     }
 
     @Inject(method = "renderItem", at = @At("RETURN"))

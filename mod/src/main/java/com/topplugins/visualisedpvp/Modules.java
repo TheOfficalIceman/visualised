@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 /** Every module the client has. */
 public final class Modules {
     public static final List<Module> ALL = new ArrayList<>();
-    public static final String[] CATEGORIES = {"All", "HUD", "PvP", "World", "Visuals", "Items", "Utility"};
+    public static final String[] CATEGORIES = {"All", "HUD", "PvP", "World", "Visuals", "Items", "Utility", "Animations"};
 
     private static Module add(String id, String name, String category, String description) {
         Module m = new Module(id, name, category, description);
@@ -197,6 +197,36 @@ public final class Modules {
             .slider("size", "Height", 10, 4, 25, 1);
     public static final Module NO_HELD_NAME = add("noheldname", "Hide Item Popup", "Visuals", "Name above the hotbar");
     public static final Module NO_SUBTITLES = add("nosubtitles", "Hide Subtitles", "Visuals", "Sound captions");
+
+    public static final Module ANIMATIONS = add("animations", "Animations", "Animations", "Master switch and presets").on()
+            .choice("preset", "Preset", "Default", "Smooth", "Fast", "Minimal", "Custom")
+            .slider("speed", "Custom speed", 1, .3, 3, .1).slider("bounce", "Custom bounce", 1, 0, 2, .1);
+    public static final Module ANIM_GUI = add("animgui", "GUI Animations", "Animations", "Menu opening and movement").on()
+            .choice("open", "Menu opening", "Pop", "Slide up", "Drop in", "Slide in", "None")
+            .toggle("cards", "Cards slide in", true).toggle("hover", "Hover effects", true)
+            .toggle("switches", "Sliding switches", true).toggle("scroll", "Smooth scrolling", true)
+            .toggle("title", "Title screen", true);
+    public static final Module ANIM_HUD = add("animhud", "HUD Animations", "Animations", "Slide in, bounce and fades").on()
+            .toggle("enter", "Slide in", true).toggle("bump", "Counter bounce", true)
+            .toggle("keys", "Keystroke fade", true).toggle("warn", "Pulsing warnings", true)
+            .toggle("screen", "Fading screen effects", true);
+    public static final Module ANIM_ITEM = add("animitem", "Item Animations", "Animations", "Switching and swinging").on()
+            .choice("switching", "Switch item", "Pop", "Spin", "Flip", "Rise", "Vanilla")
+            .choice("swing", "Swing", "Vanilla", "Spin", "Flick", "Twist")
+            .toggle("idle", "Idle floating", false);
+    public static final Module ANIM_EAT = add("animeat", "Eating Animations", "Animations", "While eating or drinking").on()
+            .choice("style", "Style", "Wobble", "Spin", "Pulse", "Vanilla")
+            .slider("strength", "Strength", 1, .3, 2, .1);
+    public static final Module ANIM_SHIELD = add("animshield", "Shield Animations", "Animations", "Raising and holding").on()
+            .toggle("raise", "Bounce when raised", true).toggle("sway", "Sway while blocking", false);
+    public static final Module ANIM_TOTEM = add("animtotem", "Totem Animations", "Animations", "Held totem and your pops").on()
+            .choice("held", "Held totem", "Float", "Spin", "Pulse", "Vanilla")
+            .choice("pop", "Your totem pop", "None", "Burst", "Rain", "Ring").startAt(1)
+            .slider("amount", "Pieces", 14, 4, 40, 1).slider("size", "Piece size", 1.2, .5, 3, .1);
+    public static final Module ANIM_CROSSHAIR = add("animcrosshair", "Crosshair Animations", "Animations", "Custom crosshair on attack").on()
+            .slider("bloom", "Open on attack", 3, 0, 8, 1).toggle("spin", "Spin on attack", false);
+    public static final Module HIT_MARKER = add("hitmarker", "Hit Marker", "Animations", "Animated marks on attack")
+            .color("color", "Colour", 0xFFF1F3F7).slider("size", "Length", 4, 2, 8, 1);
 
     private Modules() {}
 }

@@ -77,6 +77,13 @@ public final class Module {
         return this;
     }
 
+    /** Sets the default of the choice added last. */
+    Module startAt(int index) {
+        Setting s = settings.remove(settings.size() - 1);
+        settings.add(new Setting(s.id(), s.name(), s.kind(), index, s.min(), s.max(), s.step(), s.options()));
+        return this;
+    }
+
     /** The index of the chosen option. */
     public int pick(String sid) {
         return (int) get(sid);
