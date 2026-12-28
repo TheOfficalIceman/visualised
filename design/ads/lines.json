@@ -1,0 +1,37 @@
+{
+  "en": {"voice": "en_US-ljspeech-high", "lines": [
+    "Still playing plain old PvP?",
+    "Meet Visualised PvP.",
+    "Over one hundred and twenty modules.",
+    "Make it look exactly how you want.",
+    "One play button sets everything up.",
+    "Join Visualised S M P to get it. Link in bio."]},
+  "ar": {"voice": "ar_JO-kareem-medium", "lines": [
+    "لسه بتلعب بي في بي بالشكل العادي؟",
+    "تعرّف على فيجوالايزد بي في بي.",
+    "أكثر من مئة وعشرين إضافة.",
+    "خصّص شكله كما تريد.",
+    "زر تشغيل واحد يجهّز كل شيء.",
+    "انضم إلى سيرفر فيجوالايزد لتحصل عليه. الرابط في البايو."]},
+  "fr": {"voice": "fr_FR-siwis-medium", "lines": [
+    "Tu joues encore en PvP classique ?",
+    "Voici Visualised PvP.",
+    "Plus de cent vingt modules.",
+    "Personnalise tout à ton goût.",
+    "Un seul bouton installe tout.",
+    "Rejoins Visualised S M P pour l'obtenir. Lien dans la bio."]},
+  "es": {"voice": "es_ES-davefx-medium", "lines": [
+    "¿Sigues jugando al PvP de siempre?",
+    "Te presento Visualised PvP.",
+    "Más de ciento veinte módulos.",
+    "Déjalo exactamente como quieras.",
+    "Un solo botón lo prepara todo.",
+    "Únete a Visualised S M P para conseguirlo. Enlace en la bio."]},
+  "de": {"voice": "de_DE-thorsten-high", "lines": [
+    "Spielst du noch ganz normales PvP?",
+    "Das ist Visualised PvP.",
+    "Über hundertzwanzig Module.",
+    "Gestalte alles genau so, wie du willst.",
+    "Ein Knopf richtet alles ein.",
+    "Tritt Visualised S M P bei. Link in der Bio."]}
+}
