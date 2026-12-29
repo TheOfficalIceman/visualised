@@ -53,17 +53,15 @@ const pages = {
     const play = button('', async () => {
       progress.textContent = 'Starting...';
       const result = await window.api.play();
-      if (result.signIn) { await signIn(); progress.textContent = 'Signed in. Press Play again.'; }
-      else if (result.started) progress.textContent = 'Minecraft is starting. The first window can take a minute.';
-      else progress.textContent = result.opened
-        ? 'Pick "Visualised PvP" in the Minecraft Launcher and press Play.'
-        : 'Open the Minecraft Launcher and pick "Visualised PvP".';
+      if (result.started) progress.textContent = result.offline
+        ? 'Minecraft is starting offline. The first window can take a minute.'
+        : 'Minecraft is starting. The first window can take a minute.';
     });
     play.id = 'play';
     play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
     play.append(el('span', {}, el('b', { textContent: 'Play' }), el('small', { textContent: 'Minecraft 1.21.11 with Visualised PvP' })));
     const progress = el('p', { id: 'progress', role: 'status' });
-    progress.textContent = me.canSignIn ? '' : 'Play sets everything up and opens the official Minecraft Launcher.';
+    progress.textContent = me.canSignIn ? '' : 'Play starts Minecraft directly. Sign in to join online servers.';
     const quick = (title, detail, key, action) => {
       const b = button('', action);
       b.className = 'quick';
@@ -215,6 +213,8 @@ const pages = {
     const [i, me] = await Promise.all([window.api.info(), window.api.account()]);
     const memory = el('input', { type: 'number', min: 2, max: Math.max(2, Math.min(16, i.ramGb - 2)), value: me.memoryGb });
     memory.setAttribute('aria-label', 'Memory in GB');
+    const username = el('input', { value: me.username, placeholder: 'Player' });
+    username.setAttribute('aria-label', 'Player name for offline play');
     const id = el('input', { value: me.clientId, placeholder: me.canSignIn ? 'Built in' : '00000000-0000-0000-0000-000000000000' });
     id.setAttribute('aria-label', 'Microsoft app client ID');
     out.append(
@@ -222,9 +222,10 @@ const pages = {
       card(i.gameDir, 'Mods, packs and worlds are read from here.', button('Change', async () => { await window.api.chooseDir(); show('Settings'); })),
       el('h3', { textContent: 'Launching' }),
       div('setting', el('b', { textContent: 'Memory for the game (GB)' }), div('choices', memory)),
+      div('setting', el('b', { textContent: 'Player name for offline play' }), div('choices', username)),
       div('setting', el('b', { textContent: 'Microsoft app client ID' }), div('choices', id)),
-      sub('Signing in and launching from here needs a Microsoft app that Mojang has approved. Without one, Play uses the official Minecraft Launcher.'),
-      row(primary('Save', async () => { await window.api.saveLaunchSettings(id.value, memory.value); say('Saved'); await refreshAccount(); })),
+      sub('Play starts Minecraft directly and opens nothing else. Without sign-in it uses your player name. Signing in needs a free Microsoft app that Mojang has approved, and lets you join online servers.'),
+      row(primary('Save', async () => { await window.api.saveLaunchSettings(id.value, memory.value, username.value); say('Saved'); await refreshAccount(); })),
     );
   },
   async Discord(out) {

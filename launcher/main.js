@@ -51,26 +51,22 @@ async function restore() {
   return auth.minecraft(tokens.access_token);
 }
 
-/** Direct launch for signed-in players; otherwise set up Mojang's own launcher. */
+/** Starts the game directly. Never opens a browser or another launcher. */
 async function play() {
   if (busy) throw new Error('Already working on it');
   busy = true;
   try {
     say('Installing the client');
     await client.installClient(gameDir, bundledDir());
-    if (!clientId()) {
-      await client.addProfile(gameDir, await game.fabricProfile());
-      const opened = await client.openOfficial();
-      return { official: true, opened };
-    }
-    session = session || await restore();
-    if (!session) return { signIn: true };
+    session = session || await restore().catch(() => null);
+    const offline = !session;
+    if (offline) session = game.offlineSession(settings.username || 'Player');
     const prepared = await game.prepare(dataDir(), say);
     say('Starting Minecraft');
     await game.start(prepared, session, { gameDir, memoryGb: settings.memoryGb || 3 }, (code, log) => {
       if (code) say(`Minecraft closed with error ${code}. Log: ${log}`);
     });
-    return { started: true };
+    return { started: true, offline };
   } finally {
     busy = false;
   }
@@ -79,7 +75,7 @@ async function play() {
 const handlers = {
   account: async () => {
     session = session || await restore().catch(() => null);
-    return { name: session?.name || null, canSignIn: Boolean(clientId()), memoryGb: settings.memoryGb || 3, clientId: settings.clientId || '' };
+    return { name: session?.name || null, canSignIn: Boolean(clientId()), memoryGb: settings.memoryGb || 3, clientId: settings.clientId || '', username: settings.username || 'Player' };
   },
   signIn: async () => {
     if (!clientId()) throw new Error('Add a Microsoft app client ID in Settings first.');
@@ -97,10 +93,12 @@ const handlers = {
     session = null;
     await fs.rm(accountFile(), { force: true });
   },
-  saveLaunchSettings: async (id, memoryGb) => {
+  saveLaunchSettings: async (id, memoryGb, username) => {
     const value = String(id || '').trim();
     if (value && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)) throw new Error('A client ID looks like 00000000-0000-0000-0000-000000000000');
-    await saveSettings({ clientId: value, memoryGb: Math.max(2, Math.min(16, Number(memoryGb) || 3)) });
+    const name = String(username || '').trim();
+    if (name && !/^[A-Za-z0-9_]{3,16}$/.test(name)) throw new Error('A player name is 3 to 16 letters, numbers or underscores.');
+    await saveSettings({ clientId: value, memoryGb: Math.max(2, Math.min(16, Number(memoryGb) || 3)), username: name || 'Player' });
   },
   play,
 

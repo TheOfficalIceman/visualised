@@ -107,7 +107,7 @@ function buildArgs(prepared, session, { gameDir, memoryGb = 3, platform = proces
   const { vanilla, fabric, root, classpath } = prepared;
   const values = {
     auth_player_name: session.name, auth_uuid: session.uuid, auth_access_token: session.token,
-    auth_xuid: '0', clientid: '0', user_type: 'msa', version_type: 'release', version_name: fabric.id,
+    auth_xuid: '0', clientid: '0', user_type: session.offline ? 'legacy' : 'msa', version_type: 'release', version_name: fabric.id,
     game_directory: gameDir, assets_root: path.join(root, 'assets'), assets_index_name: vanilla.assetIndex.id,
     natives_directory: path.join(root, 'natives', MC), library_directory: path.join(root, 'libraries'),
     launcher_name: 'Visualised', launcher_version: '1', classpath: classpath.join(platform === 'win32' ? ';' : ':'),
@@ -197,13 +197,27 @@ async function prepare(root, say = () => {}, { assets = true } = {}) {
   return { root, java, vanilla, fabric, classpath: [...libs.map((l) => path.join(libDir, l.path)), jar] };
 }
 
-/** Starts the game and resolves once the process is running. */
+/**
+ * A session with no account: starts the game straight away, with no browser. The UUID matches
+ * the one offline Minecraft servers give this name, so worlds and offline servers accept it.
+ */
+function offlineSession(name) {
+  const clean = String(name || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16) || 'Player';
+  const hash = crypto.createHash('md5').update(`OfflinePlayer:${clean}`).digest();
+  hash[6] = (hash[6] & 0x0f) | 0x30;
+  hash[8] = (hash[8] & 0x3f) | 0x80;
+  const h = hash.toString('hex');
+  const uuid = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  return { offline: true, name: clean, uuid, token: '0' };
+}
+
+/** Starts the game and resolves once the process is running. No extra window is opened. */
 async function start(prepared, session, options, onExit) {
   await fs.mkdir(options.gameDir, { recursive: true });
   const logFile = path.join(prepared.root, 'last-game.log');
   const log = fsSync.openSync(logFile, 'w');
   const child = spawn(prepared.java, buildArgs(prepared, session, options), {
-    cwd: options.gameDir, detached: true, stdio: ['ignore', log, log],
+    cwd: options.gameDir, detached: true, windowsHide: true, stdio: ['ignore', log, log],
   });
   try {
     await new Promise((ok, no) => { child.once('spawn', ok); child.once('error', no); });
@@ -214,4 +228,4 @@ async function start(prepared, session, options, onExit) {
   child.unref();
 }
 
-module.exports = { MC, allowed, mavenPath, libraries, buildArgs, javaPlatform, inside, prepare, start, fabricProfile };
+module.exports = { MC, allowed, mavenPath, libraries, buildArgs, javaPlatform, inside, prepare, start, fabricProfile, offlineSession };

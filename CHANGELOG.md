@@ -2,9 +2,11 @@
 
 ## 0.6.0 (not yet released)
 - Mod: Animations section with presets for menus, HUD, items, eating, shield, totems, crosshair and a hit marker
+- Website and launcher: scroll reveals, floating logo, button shine, pulsing vaults, moving background and staggered cards
+- Launcher: Play starts Minecraft directly with no browser and no other launcher; offline play uses a player name from Settings
 - New rounded look with the V logo for the mod, launcher and website
 - Mod: sidebar menu, smooth font, title screen branding, 18 more readouts
-- Launcher: Play button, Microsoft sign-in and direct launch (needs a Mojang-approved app ID)
+- Launcher: Play button, Microsoft sign-in for online servers (needs a free Mojang-approved app ID)
 - Password-locked downloads and a trailer
 
 ## 0.5.0 (not yet released)

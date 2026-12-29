@@ -39,8 +39,9 @@ def block_icon(name, lazy=True):
 SOURCE = (HERE.parent / "mod/src/main/java/com/topplugins/visualisedpvp/Modules.java").read_text()
 MODULES = [(n, c, d) for n, c, d in re.findall(r'\b(?:add|info)\("[a-z]+", "([^"]+)", "([^"]+)", "([^"]+)"', SOURCE) if n != "Menu Style"]
 MODULES += [(n, "HUD", d) for n, d in re.findall(r'\btext\("[a-z]+", "([^"]+)", "([^"]+)"', SOURCE)]
-CATEGORIES = ["All", "HUD", "PvP", "World", "Visuals", "Items", "Utility"]
-BLOCKS = {"HUD": "bulb", "PvP": "red", "World": "grass", "Visuals": "soul", "Items": "copper", "Utility": "patina"}
+CATEGORIES = ["All", "HUD", "PvP", "World", "Visuals", "Items", "Utility", "Animations"]
+BLOCKS = {"HUD": "bulb", "PvP": "red", "World": "grass", "Visuals": "soul", "Items": "copper", "Utility": "patina",
+          "Animations": "soul"}
 
 
 def module_browser():
@@ -119,8 +120,8 @@ PAGES["download"] = f"""<section class="stage"><h1>Download Visualised PvP</h1>
 
 PAGES["features"] = f"""<h1>Features in 0.6.0</h1>
 <h2>Mod: {len(MODULES)} modules</h2>{module_browser()}
-<h2>Launcher</h2><ul><li>Play button: sets up Fabric and the mod</li><li>Microsoft sign-in and direct launch, once the Microsoft app is approved by Mojang</li><li>Modrinth search and install: mods, resource packs, shaders</li><li>Mod manager: import, enable, disable</li><li>Settings presets with preview, backup and undo</li><li>Themes, backgrounds, roundness and menu position</li><li>World backups</li></ul>
-<h2>Not available yet</h2><p>CurseForge. Until Mojang approves our Microsoft app, Play opens the official Minecraft Launcher with Visualised PvP ready to pick.</p>"""
+<h2>Launcher</h2><ul><li>Play button: sets up Fabric and the mod, then starts Minecraft directly</li><li>Offline launch with your own player name: no browser and no other launcher</li><li>Microsoft sign-in for online servers, once a free Microsoft app ID is added</li><li>Modrinth search and install: mods, resource packs, shaders</li><li>Mod manager: import, enable, disable</li><li>Settings presets with preview, backup and undo</li><li>Themes, backgrounds, roundness and menu position</li><li>World backups</li></ul>
+<h2>Not available yet</h2><p>CurseForge. Online servers need a Microsoft sign-in; without one, Play starts the game offline.</p>"""
 
 PAGES["fps"] = """<h1>FPS Optimization</h1>
 <p>The launcher offers Maximum FPS, Balanced, Potato PC and Visual Quality presets for Minecraft's video settings.
@@ -179,5 +180,5 @@ for slug, body in PAGES.items():
 <link rel="stylesheet" href="style.css"></head>
 <body class="{SCENES.get(slug, "plain")}">{navbar(slug)}
 <main>{body}</main>
-<footer>By TopPlugins - CryVux · {more}<p>NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Block and item textures belong to Mojang and are loaded from the minecraft-assets mirror.</p></footer><script src="enter.js"></script><script src="textures.js"></script>{WORLD if slug in SCENES else ""}</body></html>
+<footer>By TopPlugins - CryVux · {more}<p>NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Block and item textures belong to Mojang and are loaded from the minecraft-assets mirror.</p></footer><script src="enter.js"></script><script src="anim.js"></script><script src="textures.js"></script>{WORLD if slug in SCENES else ""}</body></html>
 """)

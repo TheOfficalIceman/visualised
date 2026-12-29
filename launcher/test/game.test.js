@@ -34,6 +34,16 @@ test('launch arguments are filled in and never include demo mode', () => {
   assert.deepEqual(args, ['-Xmx4G', '-cp', 'x.jar;y.jar', 'Knot', '--username', 'Steve']);
 });
 
+test('offline play starts with a fixed name and offline UUID', () => {
+  const session = game.offlineSession('Steve');
+  assert.equal(session.offline, true);
+  assert.equal(session.name, 'Steve');
+  assert.equal(session.uuid, '5627dd98-e6be-3c21-b8a8-e92344183641');
+  assert.equal(session.token, '0');
+  assert.equal(game.offlineSession('bad name!').name, 'badname');
+  assert.equal(game.offlineSession('').name, 'Player');
+});
+
 test('downloads cannot escape their folder', () => {
   assert.throws(() => game.inside('/r/libraries', '../../etc/passwd'));
   assert.equal(game.mavenPath('net.fabricmc:fabric-loader:0.18.2'), 'net/fabricmc/fabric-loader/0.18.2/fabric-loader-0.18.2.jar');
