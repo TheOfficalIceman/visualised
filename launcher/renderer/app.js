@@ -61,7 +61,9 @@ const pages = {
     play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
     play.append(el('span', {}, el('b', { textContent: 'Play' }), el('small', { textContent: 'Minecraft 1.21.11 with Visualised PvP' })));
     const progress = el('p', { id: 'progress', role: 'status' });
-    progress.textContent = me.canSignIn ? '' : 'Play starts Minecraft directly. Sign in to join online servers.';
+    progress.textContent = me.name
+      ? `Signed in as ${me.name}. Online servers are available.`
+      : me.canSignIn ? 'Play starts Minecraft directly. Sign in to join online servers.' : 'Play starts Minecraft directly.';
     const quick = (title, detail, key, action) => {
       const b = button('', action);
       b.className = 'quick';
@@ -224,8 +226,12 @@ const pages = {
       div('setting', el('b', { textContent: 'Memory for the game (GB)' }), div('choices', memory)),
       div('setting', el('b', { textContent: 'Player name for offline play' }), div('choices', username)),
       div('setting', el('b', { textContent: 'Microsoft app client ID' }), div('choices', id)),
-      sub('Play starts Minecraft directly and opens nothing else. Without sign-in it uses your player name. Signing in needs a free Microsoft app that Mojang has approved, and lets you join online servers.'),
-      row(primary('Save', async () => { await window.api.saveLaunchSettings(id.value, memory.value, username.value); say('Saved'); await refreshAccount(); })),
+      sub('Play starts Minecraft directly and opens nothing else. Without sign-in it uses your player name. Sign in with a Microsoft account that owns Minecraft: Java Edition to join online servers. A web browser opens once for the sign-in; the game still starts from Play.'),
+      row(primary('Save', async () => { await window.api.saveLaunchSettings(id.value, memory.value, username.value); say('Saved'); await refreshAccount(); }),
+        button(me.name ? `Sign out (${me.name})` : 'Sign in with Microsoft', async () => {
+          if (me.name) { await window.api.signOut(); say('Signed out'); await refreshAccount(); show('Settings'); }
+          else { await signIn(); show('Settings'); }
+        })),
     );
   },
   async Discord(out) {

@@ -84,7 +84,9 @@ const handlers = {
     return { code: flow.user_code };
   },
   finishSignIn: async () => {
+    if (!flow) throw new Error('Start sign-in first.');
     const tokens = await auth.waitFor(clientId(), flow);
+    flow = null;
     session = await auth.minecraft(tokens.access_token);
     await remember(tokens.refresh_token);
     return session.name;

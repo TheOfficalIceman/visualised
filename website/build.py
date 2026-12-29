@@ -120,8 +120,8 @@ PAGES["download"] = f"""<section class="stage"><h1>Download Visualised PvP</h1>
 
 PAGES["features"] = f"""<h1>Features in 0.6.0</h1>
 <h2>Mod: {len(MODULES)} modules</h2>{module_browser()}
-<h2>Launcher</h2><ul><li>Play button: sets up Fabric and the mod, then starts Minecraft directly</li><li>Offline launch with your own player name: no browser and no other launcher</li><li>Microsoft sign-in for online servers, once a free Microsoft app ID is added</li><li>Modrinth search and install: mods, resource packs, shaders</li><li>Mod manager: import, enable, disable</li><li>Settings presets with preview, backup and undo</li><li>Themes, backgrounds, roundness and menu position</li><li>World backups</li></ul>
-<h2>Not available yet</h2><p>CurseForge. Online servers need a Microsoft sign-in; without one, Play starts the game offline.</p>"""
+<h2>Launcher</h2><ul><li>Play button: sets up Fabric and the mod, then starts Minecraft directly</li><li>Offline launch with your own player name: no browser and no other launcher</li><li>Microsoft sign-in for online servers: click the account button, then enter the code on microsoft.com</li><li>Online servers need a Microsoft account that owns Minecraft: Java Edition</li><li>Modrinth search and install: mods, resource packs, shaders</li><li>Mod manager: import, enable, disable</li><li>Settings presets with preview, backup and undo</li><li>Themes, backgrounds, roundness and menu position</li><li>World backups</li></ul>
+<h2>Not available yet</h2><p>CurseForge. Online servers need a Microsoft sign-in and a Minecraft: Java Edition account; without one, Play starts the game offline.</p>"""
 
 PAGES["fps"] = """<h1>FPS Optimization</h1>
 <p>The launcher offers Maximum FPS, Balanced, Potato PC and Visual Quality presets for Minecraft's video settings.
@@ -143,6 +143,8 @@ PAGES["changelog"] = """<article class="book"><h1>Changelog</h1><h2>Latest updat
 PAGES["faq"] = """<h1>FAQ</h1>
 <h2>What is the password?</h2><p>Downloads are locked. Join Visualised SMP on Discord and ask there.</p>
 <h2>Do I need the launcher?</h2><p>No. Put the mod and Fabric API in your mods folder.</p>
+<h2>How do I join online servers?</h2><p>Sign in with a Microsoft account that owns Minecraft: Java Edition. Click the account button in the launcher, type the code on microsoft.com, then press Play and open Multiplayer in Minecraft. Buying Minecraft costs money; sign-in setup and our launcher are free.</p>
+<h2>Why does sign-in open a browser?</h2><p>Microsoft requires you to type your password on microsoft.com, never in our launcher. The browser opens only for sign-in. Play itself starts Minecraft directly and opens nothing else.</p>
 <h2>Does the server need it?</h2><p>No, the mod runs on your computer only.</p>
 <h2>Is there ESP or any combat cheat?</h2><p>No.</p>
 <h2>Why does my computer warn me about the launcher?</h2><p>This version is not signed with a trusted certificate or notarized by Apple.</p>"""

@@ -66,10 +66,10 @@ async function minecraft(msToken) {
   const mc = await send('https://api.minecraftservices.com/authentication/login_with_xbox', {
     identityToken: `XBL3.0 x=${uhs};${xsts.data.Token}`,
   });
-  if (mc.status === 403) throw new Error('Mojang has not approved this app for Minecraft sign-in yet.');
+  if (mc.status === 403) throw new Error('Mojang has not approved this app for Minecraft sign-in yet. Add a Mojang-approved client ID in Settings.');
   if (!mc.ok) throw new Error('Minecraft services refused the sign-in.');
   const profile = await send('https://api.minecraftservices.com/minecraft/profile', null, 'json', mc.data.access_token);
-  if (!profile.ok) throw new Error('This account does not own Minecraft: Java Edition.');
+  if (!profile.ok) throw new Error('This Microsoft account does not own Minecraft: Java Edition. Buy it at minecraft.net, or use an account that owns it.');
   return { token: mc.data.access_token, uuid: profile.data.id, name: profile.data.name };
 }
 

@@ -6,7 +6,8 @@
 - Launcher: Play starts Minecraft directly with no browser and no other launcher; offline play uses a player name from Settings
 - New rounded look with the V logo for the mod, launcher and website
 - Mod: sidebar menu, smooth font, title screen branding, 18 more readouts
-- Launcher: Play button, Microsoft sign-in for online servers (needs a free Mojang-approved app ID)
+- Launcher: Play button, Microsoft sign-in for online servers (works out of the box; needs an account that owns Minecraft: Java Edition)
+- Launcher: Sign in / Sign out button in Settings and clearer online/offline status
 - Password-locked downloads and a trailer
 
 ## 0.5.0 (not yet released)
