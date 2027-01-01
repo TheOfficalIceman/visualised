@@ -19,7 +19,7 @@ public class AbstractClientPlayerMixin {
     @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
     private void visualisedPvp$cryvuxCape(CallbackInfoReturnable<PlayerSkin> cir) {
         if (VisualisedPvp.config != null && VisualisedPvp.config.cryvuxCape
-                && this instanceof LocalPlayer) {
+                && ((AbstractClientPlayer) (Object) this) instanceof LocalPlayer) {
             PlayerSkin original = cir.getReturnValue();
             if (original != null) {
                 cir.setReturnValue(new PlayerSkin(original.body(), CRYVUX_CAPE, original.elytra(),
