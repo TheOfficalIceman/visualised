@@ -19,7 +19,7 @@ import net.minecraft.world.InteractionResult;
 import org.lwjgl.glfw.GLFW;
 
 public final class VisualisedPvp implements ClientModInitializer {
-    public static final String CREDIT = "By TopPlugins - CryVux";
+    public static final String CREDIT = "Made By Visualised";
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("visualised_pvp").resolve("config.json");
     public static Config config = Config.defaults();

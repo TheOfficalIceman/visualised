@@ -4,7 +4,9 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).parent
-DISCORD = "https://discord.gg/F9qKKu3wYk"
+DISCORD = "https://discord.gg/RvDHRr9vjA"
+CLIENT_DISCORD = "https://discord.gg/RvDHRr9vjA"
+SMP_DISCORD = "https://discord.gg/x6hkQPfnrW"
 NAV = [("index", "Home"), ("features", "Features"), ("download", "Download"), ("changelog", "Changelog"),
        ("about", "About"), ("discord", "Discord")]
 MORE = [("fps", "FPS Optimization"), ("screenshots", "Screenshots"), ("faq", "FAQ"), ("security", "Security"),
@@ -79,7 +81,7 @@ SHOTS = [("title.png", "The title screen, captured in game"), ("menu.png", "The 
 PAGES["index"] = f"""<section class="hero">{LOGO}<h1>Visualised PvP</h1><p>Your PvP experience, your way.</p>
 <div class="actions"><a class="button primary enter" href="download.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download</a>
 <a class="button enter" href="changelog.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-1.500-8-.5V18c3-1 6-1 8 .5 2-1.500 5-1.500 8-.5V5.500C17 4.500 14 4.500 12 6zm0 0v12.500"/></svg>Changelog</a></div>
-<small>By TopPlugins - CryVux</small><a class="scroll" href="#more">Explore &#8964;</a></section>
+<small>Made By Visualised</small><a class="scroll" href="#more">Explore &#8964;</a></section>
 <div class="land" id="more">
 <section class="band"><div class="wrap"><h2>Watch the trailer</h2><video controls preload="none" poster="assets/trailer.jpg" src="assets/trailer.mp4"></video></div></section>
 <section class="band"><div class="wrap"><h2>Light up your HUD</h2>
@@ -156,10 +158,11 @@ Windows: <code>Get-FileHash file.exe</code>.</p>
 <h2>Report a problem</h2><p>Tell us on <a href="{DISCORD}">Discord</a>. Ask for a private channel before sharing details.
 We will confirm the report, fix it and note the fix in the changelog.</p>"""
 
-PAGES["about"] = """<h1>About</h1><p>Visualised PvP is made by CryVux under the TopPlugins brand.
+PAGES["about"] = """<h1>About</h1><p>Visualised PvP is made by Visualised.
 It is not affiliated with Mojang or Microsoft.</p><p><a href="privacy.html">Privacy policy</a></p>"""
 
-PAGES["discord"] = f"""<h1>Join our Discord</h1><p>Help, updates and feedback for Visualised PvP.</p><p>{button(DISCORD, 'Join Our Discord')}</p>"""
+PAGES["discord"] = f"""<h1>Join our Discord</h1><p>Help, updates and feedback for Visualised PvP.</p>
+<p>{button(CLIENT_DISCORD, 'Client Discord')} {button(SMP_DISCORD, 'SMP Discord')}</p>"""
 
 PAGES["privacy"] = """<h1>Privacy policy</h1>
 <p>The mod and launcher have no analytics or advertising. Settings stay on your computer.</p>
@@ -181,5 +184,5 @@ for slug, body in PAGES.items():
 <link rel="stylesheet" href="style.css"></head>
 <body class="{SCENES.get(slug, "plain")}">{navbar(slug)}
 <main>{body}</main>
-<footer>By TopPlugins - CryVux · {more}<p>NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Block and item textures belong to Mojang and are loaded from the minecraft-assets mirror.</p></footer><script src="enter.js"></script><script src="anim.js"></script><script src="textures.js"></script>{WORLD if slug in SCENES else ""}</body></html>
+<footer>Made By Visualised · <a href="{CLIENT_DISCORD}">Client Discord</a> · <a href="{SMP_DISCORD}">SMP Discord</a> · {more}<p>NOT AN OFFICIAL MINECRAFT WEBSITE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Block and item textures belong to Mojang and are loaded from the minecraft-assets mirror.</p></footer><script src="enter.js"></script><script src="anim.js"></script><script src="textures.js"></script>{WORLD if slug in SCENES else ""}</body></html>
 """)
