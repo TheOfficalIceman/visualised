@@ -2,6 +2,7 @@ package com.topplugins.visualisedpvp.mixin;
 
 import com.topplugins.visualisedpvp.VisualisedPvp;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -17,7 +18,8 @@ public class AbstractClientPlayerMixin {
 
     @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
     private void visualisedPvp$cryvuxCape(CallbackInfoReturnable<PlayerSkin> cir) {
-        if (VisualisedPvp.config != null && VisualisedPvp.config.cryvuxCape) {
+        if (VisualisedPvp.config != null && VisualisedPvp.config.cryvuxCape
+                && this instanceof LocalPlayer) {
             PlayerSkin original = cir.getReturnValue();
             if (original != null) {
                 cir.setReturnValue(new PlayerSkin(original.body(), CRYVUX_CAPE, original.elytra(),
