@@ -3,6 +3,6 @@
   "package": "com.topplugins.visualisedpvp.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": ["ScreenEffectRendererMixin", "ItemInHandRendererMixin", "GameRendererMixin",
-    "ClientPacketListenerMixin"],
+    "ClientPacketListenerMixin", "AbstractClientPlayerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

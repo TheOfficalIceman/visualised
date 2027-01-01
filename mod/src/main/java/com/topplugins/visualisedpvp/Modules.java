@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 /** Every module the client has. */
 public final class Modules {
     public static final List<Module> ALL = new ArrayList<>();
-    public static final String[] CATEGORIES = {"All", "HUD", "PvP", "World", "Visuals", "Items", "Utility", "Animations"};
+    public static final String[] CATEGORIES = {"All", "HUD", "PvP", "World", "Visuals", "Items", "Utility", "Animations", "CryVux"};
 
     private static Module add(String id, String name, String category, String description) {
         Module m = new Module(id, name, category, description);

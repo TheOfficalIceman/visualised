@@ -1,16 +1,20 @@
 'use strict';
 const REPO = 'TheOfficalIceman/visualised';
 const ua = navigator.userAgent;
-document.getElementById('os').textContent = /Android|iPhone|iPad/.test(ua) ? 'a Windows or Mac computer'
-  : /Windows/.test(ua) ? 'the Windows launcher'
-  : /Mac/.test(ua) ? 'the macOS launcher (Apple Silicon and Intel)' : 'the mod';
+document.getElementById('os').textContent = /Windows/.test(ua) ? 'the Windows launcher' : 'the mod';
+const unsupported = !/Windows/.test(ua);
 
 const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text || '' });
 
 let latest = null;
 let failed = false;
 // Releases hold password-protected zips.
-const FILES = { mod: /-mod-.*\.zip$/, windows: /-windows-(?!portable).*\.zip$/, mac: /-mac-.*\.zip$/ };
+const FILES = { mod: /-mod-.*\.zip$/, windows: /-windows-(?!portable).*\.zip$/ };
+if (unsupported) {
+  const note = document.createElement('p');
+  note.textContent = 'The launcher works on Windows 10 or 11 (64-bit) only. The mod works on any system that runs Minecraft Java.';
+  document.getElementById('releases').before(note);
+}
 
 /** Starts a real download from the latest release, or says why it cannot. */
 async function download(kind, noticeId) {
@@ -30,7 +34,10 @@ const picker = document.getElementById('picker');
 document.getElementById('get-mod').onclick = () => download('mod', 'notice');
 document.getElementById('get-launcher').onclick = () => picker.showModal();
 picker.querySelector('.close').onclick = () => picker.close();
-for (const b of picker.querySelectorAll('[data-os]')) b.onclick = () => download(b.dataset.os, 'picker-notice');
+for (const b of picker.querySelectorAll('[data-os]')) b.onclick = () => {
+  picker.close();
+  download(b.dataset.os, 'notice');
+};
 
 const loaded = (async () => {
   const box = document.getElementById('releases');

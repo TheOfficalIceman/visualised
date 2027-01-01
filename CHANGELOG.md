@@ -8,6 +8,7 @@
 - Mod: sidebar menu, smooth font, title screen branding, 18 more readouts
 - Launcher: Play button, Microsoft sign-in for online servers (works out of the box; needs an account that owns Minecraft: Java Edition)
 - Launcher: Sign in / Sign out button in Settings and clearer online/offline status
+- Launcher: Windows only; removed the macOS download
 - Password-locked downloads and a trailer
 
 ## 0.5.0 (not yet released)

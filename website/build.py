@@ -39,9 +39,9 @@ def block_icon(name, lazy=True):
 SOURCE = (HERE.parent / "mod/src/main/java/com/topplugins/visualisedpvp/Modules.java").read_text()
 MODULES = [(n, c, d) for n, c, d in re.findall(r'\b(?:add|info)\("[a-z]+", "([^"]+)", "([^"]+)", "([^"]+)"', SOURCE) if n != "Menu Style"]
 MODULES += [(n, "HUD", d) for n, d in re.findall(r'\btext\("[a-z]+", "([^"]+)", "([^"]+)"', SOURCE)]
-CATEGORIES = ["All", "HUD", "PvP", "World", "Visuals", "Items", "Utility", "Animations"]
+CATEGORIES = ["All", "HUD", "PvP", "World", "Visuals", "Items", "Utility", "Animations", "CryVux"]
 BLOCKS = {"HUD": "bulb", "PvP": "red", "World": "grass", "Visuals": "soul", "Items": "copper", "Utility": "patina",
-          "Animations": "soul"}
+          "Animations": "soul", "CryVux": "soul"}
 
 
 def module_browser():
@@ -109,13 +109,12 @@ PAGES["download"] = f"""<section class="stage"><h1>Download Visualised PvP</h1>
 <a class="button enter" href="index.html">Back</a></section>
 <dialog id="picker"><button type="button" class="close" aria-label="Close">&#215;</button><div class="brand">{LOGO}<h2>Visualised PvP</h2></div>
 <p>Choose your platform:</p><div class="platforms">
-<button type="button" data-os="mac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H5zM2 19h20"/></svg><b>macOS</b><small>.dmg installer</small></button>
 <button type="button" data-os="windows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H4zM4 9h16M9 21h6M12 17v4"/></svg><b>Windows</b><small>.exe installer</small></button></div>
 <p class="notice" id="picker-notice" role="status"></p></dialog>
 <section class="files"><h2>All files</h2><p>Recommended for your device: <b id="os">checking</b>.</p>
 <div id="releases"><p>Loading releases from GitHub...</p></div>
 <h2>Requirements</h2>
-<p>Launcher: Windows 10 or 11 (64-bit), or macOS. Mod: Minecraft Java 1.21.11, Fabric Loader 0.18.1 or newer, Fabric API.</p></section>
+<p>Launcher: Windows 10 or 11 (64-bit) only. Mod: Minecraft Java 1.21.11, Fabric Loader 0.18.1 or newer, Fabric API.</p></section>
 <script src="download.js"></script>"""
 
 PAGES["features"] = f"""<h1>Features in 0.6.0</h1>
@@ -132,7 +131,7 @@ ImmediatelyFast and Entity Culling from Modrinth when a 1.21.11 Fabric version e
 PAGES["screenshots"] = f'<h1>Screenshots</h1><div class="gallery">{"".join(shot(*x) for x in SHOTS)}</div>'
 
 PAGES["changelog"] = """<article class="book"><h1>Changelog</h1><h2>Latest update</h2><p class="version">v0.6.0</p>
-<ul><li>Rounded new look for the mod, launcher and website, with our V logo</li><li>More modules, a smooth font and a sidebar menu</li><li>Play button in the launcher, with Microsoft sign-in</li><li>Password-locked downloads and a trailer</li></ul><hr><h2>Previous updates</h2><p class="version">v0.5.0</p>
+<ul><li>Rounded new look for the mod, launcher and website, with our V logo</li><li>More modules, a smooth font and a sidebar menu</li><li>Play button in the launcher, with Microsoft sign-in</li><li>Windows download only: the macOS download was removed</li><li>Password-locked downloads and a trailer</li></ul><hr><h2>Previous updates</h2><p class="version">v0.5.0</p>
 <ul><li>34 new modules</li></ul><p class="version">v0.4.0</p>
 <ul><li>Menu themes, layout options, HUD text styles and crosshair shapes</li><li>Launcher themes, backgrounds and layout options</li><li>Real Minecraft textures on the website</li></ul><p class="version">v0.3.0</p>
 <ul><li>New trial chamber look for the website, launcher and mod menu</li><li>45 new modules: PvP counters, world info, compass, inventory view</li><li>Hit particles, hit sound and totem pop sound</li><li>Options to hide overlays, boss bars and scoreboard</li><li>Full landing page with module search</li></ul><p class="version">v0.2.0</p>
@@ -147,13 +146,13 @@ PAGES["faq"] = """<h1>FAQ</h1>
 <h2>Why does sign-in open a browser?</h2><p>Microsoft requires you to type your password on microsoft.com, never in our launcher. The browser opens only for sign-in. Play itself starts Minecraft directly and opens nothing else.</p>
 <h2>Does the server need it?</h2><p>No, the mod runs on your computer only.</p>
 <h2>Is there ESP or any combat cheat?</h2><p>No.</p>
-<h2>Why does my computer warn me about the launcher?</h2><p>This version is not signed with a trusted certificate or notarized by Apple.</p>"""
+<h2>Why does my computer warn me about the launcher?</h2><p>This version is not signed with a trusted certificate. Click "More info", then "Run anyway".</p>"""
 
 PAGES["security"] = f"""<h1>Security</h1>
-<ul><li>Windows signature: not signed</li><li>macOS notarization: not notarized</li><li>Independent malware scan: none published</li></ul>
+<ul><li>Windows signature: not signed</li><li>Independent malware scan: none published</li></ul>
 <h2>Check your download</h2>
 <p>Compare the file's SHA-256 with SHA256SUMS.txt in the same release.
-Windows: <code>Get-FileHash file.exe</code>. macOS: <code>shasum -a 256 file.dmg</code>.</p>
+Windows: <code>Get-FileHash file.exe</code>.</p>
 <h2>Report a problem</h2><p>Tell us on <a href="{DISCORD}">Discord</a>. Ask for a private channel before sharing details.
 We will confirm the report, fix it and note the fix in the changelog.</p>"""
 

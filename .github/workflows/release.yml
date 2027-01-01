@@ -41,7 +41,6 @@ jobs:
           zip -j -q -P "$MOD_PASSWORD" "out/VisualisedPvP-mod-$TAG.zip" files/*.jar
           zip -j -q -P "$LAUNCHER_PASSWORD" "out/VisualisedPvP-windows-$TAG.zip" files/*Setup*.exe
           zip -j -q -P "$LAUNCHER_PASSWORD" "out/VisualisedPvP-windows-portable-$TAG.zip" files/*Portable*.exe
-          zip -j -q -P "$LAUNCHER_PASSWORD" "out/VisualisedPvP-mac-$TAG.zip" files/*.dmg
           cd out && sha256sum * > SHA256SUMS.txt
       - run: gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes --notes "The downloads are password-protected. Ask for the password in Visualised SMP."
         env:

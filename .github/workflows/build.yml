@@ -25,12 +25,7 @@ jobs:
           if-no-files-found: error
   launcher:
     needs: mod
-    strategy:
-      fail-fast: false
-      matrix:
-        # The Intel Mac runner builds the same universal app and is much easier to get.
-        os: [windows-latest, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     defaults:
       run: { working-directory: launcher }
     steps:
@@ -44,8 +39,6 @@ jobs:
       - run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
-          name: launcher-${{ matrix.os }}
-          path: |
-            launcher/dist/*.exe
-            launcher/dist/*.dmg
+          name: launcher-windows
+          path: launcher/dist/*.exe
           if-no-files-found: error

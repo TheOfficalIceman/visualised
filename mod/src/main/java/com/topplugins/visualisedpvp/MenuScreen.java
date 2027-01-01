@@ -25,7 +25,7 @@ public final class MenuScreen extends Screen {
 
     private static final Item[] ICONS = {Items.NETHER_STAR, Items.MAP, Items.DIAMOND_SWORD, Items.COMPASS,
             Items.ENDER_EYE, Items.TOTEM_OF_UNDYING, Items.REDSTONE,
-            Items.FIREWORK_ROCKET};
+            Items.FIREWORK_ROCKET, Items.ELYTRA};
 
     private static String category = "All";
     private String query = "";
@@ -38,6 +38,9 @@ public final class MenuScreen extends Screen {
     private int w;
     private int h;
     private EditBox search;
+    private EditBox codeBox;
+    private String cryvuxStatus = "";
+    private int unlockX, unlockY;
     private long opened;
     /** When the card list or settings page last changed, for the slide in. */
     private long changed = System.currentTimeMillis();
@@ -70,6 +73,13 @@ public final class MenuScreen extends Screen {
             open = null;
         });
         addRenderableWidget(search);
+        codeBox = new EditBox(font, left + SIDE + 14, bodyTop() + 40, Math.max(60, w - SIDE - 80), 14,
+                Component.literal("Code"));
+        codeBox.setBordered(true);
+        codeBox.setHint(Component.literal("Enter cape code").withStyle(t -> t.withFont(Draw.SANS).withColor(Draw.MUTED & 0xFFFFFF)));
+        addRenderableWidget(codeBox);
+        unlockX = left + w - 72;
+        unlockY = bodyTop() + 40;
         if (opened == 0) opened = System.currentTimeMillis();
     }
 
@@ -110,6 +120,26 @@ public final class MenuScreen extends Screen {
         return Math.max(40, w - SIDE - 8 - 150);
     }
 
+    private void cryvuxView(GuiGraphics g, int mouseX, int mouseY) {
+        int x = left + SIDE + 12;
+        int y = bodyTop() + 8;
+        Draw.text(g, font, "CryVux Shop", x, y, Draw.TEXT, false);
+        y += 16;
+        Draw.text(g, font, "Cape: Frozen Tears", x, y, Draw.ACCENT, false);
+        y += 14;
+        Draw.text(g, font, "Enter your code to unlock the cape.", x, y, Draw.MUTED, false);
+        y += 30;
+        // codeBox is drawn by super.render; draw the unlock button here.
+        boolean hover = Draw.inside(mouseX, mouseY, unlockX, unlockY, 60, 18);
+        Draw.rounded(g, unlockX, unlockY, 60, 18, 9, hover ? Draw.HOVER : Draw.CARD);
+        Draw.text(g, font, "Unlock", unlockX + 14, unlockY + 5, Draw.TEXT, false);
+        y = unlockY + 24;
+        if (!cryvuxStatus.isEmpty()) Draw.text(g, font, cryvuxStatus, x, y, Draw.BRIGHT, false);
+        if (VisualisedPvp.config.cryvuxCape) {
+            Draw.text(g, font, "Cape enabled on your player.", x, y + 14, Draw.ACCENT, false);
+        }
+    }
+
     private int columns() {
         return Math.max(1, Math.min((int) style("columns", 2), (w - SIDE) / 100));
     }
@@ -147,6 +177,9 @@ public final class MenuScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         Draw.theme();
+        boolean cryvux = "CryVux".equals(category) && query.isEmpty() && open == null;
+        search.visible = !cryvux;
+        codeBox.visible = cryvux;
         Object now = open != null ? open : category + "/" + query;
         if (!now.equals(page)) {
             if (page != null) changed = System.currentTimeMillis();
@@ -156,7 +189,7 @@ public final class MenuScreen extends Screen {
         openTransform(g);
         Draw.plate(g, left, top, w, h);
         sidebar(g, mouseX, mouseY);
-        Draw.box(g, left + SIDE + 6, top + 7, searchWidth(), 18, Draw.BORDER, Draw.PANEL);
+        if (!cryvux) Draw.box(g, left + SIDE + 6, top + 7, searchWidth(), 18, Draw.BORDER, Draw.PANEL);
         button(g, "Edit HUD", left + w - 140, 54, mouseX, mouseY, true);
         button(g, Draw.fit(font, VisualisedPvp.config.profile, 44), left + w - 83, 50, mouseX, mouseY, false);
         button(g, "+", left + w - 30, 11, mouseX, mouseY, false);
@@ -168,7 +201,11 @@ public final class MenuScreen extends Screen {
         if (animated("scroll")) scroll = Math.round(Anim.to("menu.scroll", target, target, 18));
         g.enableScissor(left + SIDE, bodyTop(), left + w, bodyTop() + bodyHeight());
         if (open == null) {
-            cards(g, mouseX, mouseY);
+            if (cryvux) {
+                cryvuxView(g, mouseX, mouseY);
+            } else {
+                cards(g, mouseX, mouseY);
+            }
         } else {
             float in = animated("cards") ? Anim.back(Anim.since(changed, .25f)) : 1;
             g.pose().pushMatrix();
@@ -329,6 +366,17 @@ public final class MenuScreen extends Screen {
         int button = event.button();
         lastButton = button;
         Config config = VisualisedPvp.config;
+        boolean cryvux = "CryVux".equals(category) && query.isEmpty() && open == null;
+        if (cryvux && Draw.inside(mx, my, unlockX, unlockY, 60, 18)) {
+            if (codeBox.getValue().trim().equals("CrySponsor246")) {
+                VisualisedPvp.config.cryvuxCape = true;
+                VisualisedPvp.save();
+                cryvuxStatus = "Unlocked! Cape enabled.";
+            } else {
+                cryvuxStatus = "Wrong code.";
+            }
+            return true;
+        }
         if (Draw.inside(mx, my, left + w - 140, top + 7, 54, 18)) minecraft.setScreen(new HudEditorScreen());
         else if (Draw.inside(mx, my, left + w - 83, top + 7, 50, 18)) {
             config.nextProfile();

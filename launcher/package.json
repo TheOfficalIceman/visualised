@@ -37,21 +37,6 @@
     "portable": {
       "artifactName": "VisualisedPvP-Portable-${version}.exe"
     },
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": "universal"
-        },
-        {
-          "target": "zip",
-          "arch": "universal"
-        }
-      ],
-      "identity": "-",
-      "hardenedRuntime": false,
-      "artifactName": "VisualisedPvP-${version}-mac.${ext}"
-    },
     "extraResources": [
       {
         "from": "bundled",

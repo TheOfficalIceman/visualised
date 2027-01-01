@@ -25,6 +25,8 @@ public final class Config {
 
     public String profile = "Default";
     public Map<String, Map<String, State>> profiles = new LinkedHashMap<>();
+    /** Unlocked CryVux cape. */
+    public boolean cryvuxCape = false;
 
     public State state(Module module) {
         Map<String, State> states = profiles.computeIfAbsent(profile, k -> new LinkedHashMap<>());
